@@ -30,38 +30,10 @@ export default function LandingPage() {
               DETECTIVE — BEHIND CARD
              ========================= */}
           <div className="rf-detective" aria-hidden="true">
-            <div className="rf-arm rf-arm-left">
-              <span className="rf-hand" />
-            </div>
-
-            <div className="rf-arm rf-arm-right">
-              <span className="rf-hand" />
-            </div>
-
-            <div className="rf-robot">
-              <div className="rf-head">
-                <span className="rf-eye rf-eye-left">
-                  <i />
-                </span>
-
-                <span className="rf-eye rf-eye-right">
-                  <i />
-                </span>
-              </div>
-
-              <div className="rf-neck" />
-              <div className="rf-body" />
-            </div>
-
-            <div className="rf-hat">
-              <span className="rf-hat-crown" />
-              <span className="rf-hat-band" />
-              <span className="rf-hat-brim" />
-            </div>
-
-            <div className="rf-magnifier">
-              <span className="rf-glass" />
-              <span className="rf-handle" />
+            <div className="rf-det">
+              <img className="rf-det-img rf-det-front" src="/detective/front.webp" alt="" width="438" height="520" />
+              <img className="rf-det-img rf-det-right" src="/detective/glance-right.webp" alt="" width="438" height="520" />
+              <img className="rf-det-img rf-det-left" src="/detective/glance-left.webp" alt="" width="438" height="520" />
             </div>
           </div>
 
@@ -277,6 +249,7 @@ export default function LandingPage() {
           position: relative;
           isolation: isolate;
           overflow: visible;
+          margin-top: 36px; /* room for the detective to peek over the card */
         }
 
         /* =========================
@@ -557,637 +530,106 @@ export default function LandingPage() {
         }
 
         /* =========================================================
-        DETECTIVE — SMALL BITMOJI STYLE PEEK
-        - Small head
-        - Only head + hat + hands are meant to show
-        - Body stays behind the card
-        - Hands actually pull upward during the peek
-        - Peek happens from top / left / right edges
-        - Slow rise -> eye scan -> slow retreat
-        ========================================================= */
-     
-     .rf-detective {
-       position: absolute;
-       z-index: 2;
-     
-       left: 50%;
-       top: 0;
-     
-       width: 220px;
-       height: 180px;
-     
-       transform: translate(-50%, -96%);
-       transform-origin: 50% 100%;
-     
-       pointer-events: none;
-     
-       animation:
-         rf-bitmoji-peek
-         9s
-         ease-in-out
-         infinite;
-     }
-     
-     /* ---------------- ROBOT BODY ---------------- */
-     
-     .rf-robot {
-       position: absolute;
-     
-       left: 50%;
-       bottom: -8px;
-     
-       width: 110px;
-       height: 135px;
-     
-       transform: translateX(-50%);
-     }
-     
-     /* head = the main visible element */
-     
-     .rf-head {
-       position: absolute;
-     
-       left: 50%;
-       top: 34px;
-     
-       width: 70px;
-       height: 56px;
-     
-       transform: translateX(-50%);
-     
-       border-radius: 20px;
-     
-       background:
-         linear-gradient(
-           180deg,
-           #0e0e15,
-           #020204
-         );
-     
-       border: 1px solid rgba(255,255,255,.045);
-     
-       box-shadow:
-         0 10px 20px rgba(0,0,0,.5);
-     }
-     
-     /* neck stays low / mostly hidden */
-     
-     .rf-neck {
-       position: absolute;
-     
-       left: 50%;
-       top: 108px;
-     
-       width: 15px;
-       height: 15px;
-     
-       transform: translateX(-50%);
-     
-       border-radius: 5px;
-     
-       background: #08080d;
-     }
-     
-     /* body is deliberately low so card hides it */
-     
-     .rf-body {
-       position: absolute;
-     
-       left: 50%;
-       top: 118px;
-     
-       width: 92px;
-       height: 72px;
-     
-       transform: translateX(-50%);
-     
-       border-radius: 24px 24px 8px 8px;
-     
-       background:
-         linear-gradient(
-           180deg,
-           #11111b,
-           #030305
-         );
-     
-       box-shadow:
-         0 14px 24px rgba(0,0,0,.5);
-     }
-     
-     /* ---------------- EYES ---------------- */
-     
-     .rf-eye {
-       position: absolute;
-     
-       top: 23px;
-     
-       width: 7px;
-       height: 7px;
-     
-       border-radius: 50%;
-     
-       background: #ff1737;
-     
-       box-shadow:
-         0 0 8px rgba(255,23,55,.95),
-         0 0 17px rgba(255,23,55,.4);
-     }
-     
-     .rf-eye-left {
-       left: 18px;
-     }
-     
-     .rf-eye-right {
-       right: 18px;
-     }
-     
-     .rf-eye i {
-       position: absolute;
-     
-       top: 1px;
-       left: 1px;
-     
-       width: 5px;
-       height: 5px;
-     
-       border-radius: 50%;
-     
-       background: #350207;
-     
-       animation:
-         rf-eye-together
-         2.1s
-         ease-in-out
-         infinite;
-     }
-     
-     /* BOTH eyes always move together */
-     
-     @keyframes rf-eye-together {
-     
-       0%,
-       12% {
-         left: 1px;
-       }
-     
-       28%,
-       42% {
-         left: 4px;
-       }
-     
-       55%,
-       68% {
-         left: 1px;
-       }
-     
-       80%,
-       92% {
-         left: 4px;
-       }
-     
-       100% {
-         left: 1px;
-       }
-     }
-     
-     /* ---------------- ARMS / HANDS ---------------- */
-     
-     /* arms start lower and pull upward */
-     
-     .rf-arm {
-       position: absolute;
-     
-       bottom: 32px;
-     
-       width: 28px;
-       height: 76px;
-     
-       border-radius: 20px;
-     
-       background:
-         linear-gradient(
-           180deg,
-           #171722,
-           #050507
-         );
-     
-       z-index: 4;
-     
-       animation:
-         rf-arm-pull
-         9s
-         ease-in-out
-         infinite;
-     }
-     
-     .rf-arm-left {
-       left: 16px;
-     
-       transform-origin: 50% 100%;
-       transform: rotate(24deg);
-     }
-     
-     .rf-arm-right {
-       right: 16px;
-     
-       transform-origin: 50% 100%;
-       transform: rotate(-24deg);
-     }
-     
-     /* hands grip the card */
-     
-     .rf-hand {
-       position: absolute;
-     
-       width: 20px;
-       height: 20px;
-     
-       bottom: -4px;
-     
-       border-radius:
-         8px 8px 11px 11px;
-     
-       background:
-         linear-gradient(
-           180deg,
-           #242431,
-           #07070b
-         );
-     
-       box-shadow:
-         0 4px 8px rgba(0,0,0,.45);
-     }
-     
-     .rf-arm-left .rf-hand {
-       left: 2px;
-     }
-     
-     .rf-arm-right .rf-hand {
-       right: 2px;
-     }
-     
-     /* actual pulling motion */
-     
-     @keyframes rf-arm-pull {
+           DETECTIVE — 3D kid detective peeking over the card's top edge
+           One 18s cycle, three peeks (centre, right, left). Each peek:
+           rise with a small bounce -> glance one way with a head tilt ->
+           glance the other way -> back to centre -> sink behind the card.
+           ========================================================= */
 
-  /* hidden */
-  0%,
-  10% {
-    transform:
-      translateY(16px)
-      rotate(24deg);
-  }
+        .rf-detective {
+          position: absolute;
+          z-index: 2;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 0;
+          pointer-events: none;
+        }
 
-  /* pull up with TOP peek */
-  18%,
-  22% {
-    transform:
-      translateY(0)
-      rotate(17deg);
-  }
+        .rf-det {
+          --det-w: clamp(84px, 7.6vw, 112px);
+          position: absolute;
+          bottom: -6px;
+          left: 50%;
+          width: var(--det-w);
+          aspect-ratio: 438 / 520;
+          margin-left: calc(var(--det-w) / -2);
+          transform-origin: 50% 100%;
+          transform: translateY(105%);
+          filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+          animation:
+            rf-det-peek 18s cubic-bezier(0.45, 0, 0.25, 1) infinite,
+            rf-det-spot 18s steps(1, end) infinite;
+          will-change: transform;
+        }
 
-  /* hold while eyes scan */
-  22%,
-  40% {
-    transform:
-      translateY(0)
-      rotate(17deg);
-  }
+        .rf-det-img {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          user-select: none;
+          -webkit-user-drag: none;
+        }
 
-  /* retreat */
-  48% {
-    transform:
-      translateY(16px)
-      rotate(24deg);
-  }
+        .rf-det-right,
+        .rf-det-left {
+          opacity: 0;
+        }
 
-  /* pull up with RIGHT peek */
-  58%,
-  63% {
-    transform:
-      translateY(0)
-      rotate(17deg);
-  }
+        .rf-det-front { animation: rf-det-front 6s linear infinite; }
+        .rf-det-right { animation: rf-det-right 6s linear infinite; }
+        .rf-det-left { animation: rf-det-left 6s linear infinite; }
 
-  /* hold */
-  63%,
-  72% {
-    transform:
-      translateY(0)
-      rotate(17deg);
-  }
+        /* where each peek happens (changes only while hidden) */
+        @keyframes rf-det-spot {
+          0% { left: 50%; }
+          33.333% { left: 74%; }
+          66.666% { left: 26%; }
+        }
 
-  /* retreat */
-  77% {
-    transform:
-      translateY(16px)
-      rotate(24deg);
-  }
+        /* rise, settle, tilt with the glances, sink — repeated 3 times */
+        @keyframes rf-det-peek {
+          0%, 2% { transform: translateY(105%) rotate(0deg); }
+          6% { transform: translateY(-4%) rotate(0deg); }
+          7.5% { transform: translateY(1%) rotate(0deg); }
+          9% { transform: translateY(0) rotate(0deg); }
+          12%, 15% { transform: translateY(0) rotate(3deg); }
+          18%, 21% { transform: translateY(0) rotate(-3deg); }
+          24%, 26% { transform: translateY(0) rotate(0deg); }
+          30.5%, 35.333% { transform: translateY(105%) rotate(0deg); }
 
-  /* pull up with LEFT peek */
-  84%,
-  89% {
-    transform:
-      translateY(0)
-      rotate(17deg);
-  }
+          39.333% { transform: translateY(-4%) rotate(0deg); }
+          40.833% { transform: translateY(1%) rotate(0deg); }
+          42.333% { transform: translateY(0) rotate(0deg); }
+          45.333%, 48.333% { transform: translateY(0) rotate(3deg); }
+          51.333%, 54.333% { transform: translateY(0) rotate(-3deg); }
+          57.333%, 59.333% { transform: translateY(0) rotate(0deg); }
+          63.833%, 68.666% { transform: translateY(105%) rotate(0deg); }
 
-  /* hold */
-  89%,
-  95% {
-    transform:
-      translateY(0)
-      rotate(17deg);
-  }
+          72.666% { transform: translateY(-4%) rotate(0deg); }
+          74.166% { transform: translateY(1%) rotate(0deg); }
+          75.666% { transform: translateY(0) rotate(0deg); }
+          78.666%, 81.666% { transform: translateY(0) rotate(3deg); }
+          84.666%, 87.666% { transform: translateY(0) rotate(-3deg); }
+          90.666%, 92.666% { transform: translateY(0) rotate(0deg); }
+          97.166%, 100% { transform: translateY(105%) rotate(0deg); }
+        }
 
-  /* retreat */
-  100% {
-    transform:
-      translateY(16px)
-      rotate(24deg);
-  }
-}
-
-.rf-arm-right {
-  animation-name: rf-arm-pull-right;
-}
-
-@keyframes rf-arm-pull-right {
-
-  0%,
-  10% {
-    transform:
-      translateY(16px)
-      rotate(-24deg);
-  }
-
-  18%,
-  22% {
-    transform:
-      translateY(0)
-      rotate(-17deg);
-  }
-
-  22%,
-  40% {
-    transform:
-      translateY(0)
-      rotate(-17deg);
-  }
-
-  48% {
-    transform:
-      translateY(16px)
-      rotate(-24deg);
-  }
-
-  58%,
-  63% {
-    transform:
-      translateY(0)
-      rotate(-17deg);
-  }
-
-  63%,
-  72% {
-    transform:
-      translateY(0)
-      rotate(-17deg);
-  }
-
-  77% {
-    transform:
-      translateY(16px)
-      rotate(-24deg);
-  }
-
-  84%,
-  89% {
-    transform:
-      translateY(0)
-      rotate(-17deg);
-  }
-
-  89%,
-  95% {
-    transform:
-      translateY(0)
-      rotate(-17deg);
-  }
-
-  100% {
-    transform:
-      translateY(16px)
-      rotate(-24deg);
-  }
-}
-     /* ---------------- HAT ---------------- */
-     
-     .rf-hat {
-       position: absolute;
-     
-       left: 50%;
-       top: 3px;
-     
-       width: 128px;
-       height: 52px;
-     
-       transform:
-         translateX(-50%)
-         rotate(-3deg);
-     
-       z-index: 8;
-     }
-     
-     .rf-hat-crown {
-       position: absolute;
-     
-       left: 50%;
-       bottom: 16px;
-     
-       width: 58px;
-       height: 32px;
-     
-       transform: translateX(-50%);
-     
-       border-radius:
-         18px
-         18px
-         7px
-         7px;
-     
-       background:
-         linear-gradient(
-           180deg,
-           #191925,
-           #040407
-         );
-     }
-     
-     .rf-hat-band {
-       position: absolute;
-     
-       left: 50%;
-       bottom: 21px;
-     
-       width: 56px;
-       height: 5px;
-     
-       transform: translateX(-50%);
-     
-       background:
-         linear-gradient(
-           90deg,
-           #312e81,
-           #a855f7,
-           #312e81
-         );
-     }
-     
-     .rf-hat-brim {
-       position: absolute;
-     
-       left: 50%;
-       bottom: 8px;
-     
-       width: 128px;
-       height: 14px;
-     
-       transform: translateX(-50%);
-     
-       border-radius: 50%;
-     
-       background:
-         linear-gradient(
-           180deg,
-           #181823,
-           #040407
-         );
-     }
-     
-     /* ---------------- MAGNIFIER ---------------- */
-     
-     .rf-magnifier {
-       position: absolute;
-     
-       right: 10px;
-       top: 65px;
-     
-       width: 52px;
-       height: 52px;
-     
-       transform: rotate(-18deg);
-     
-       z-index: 10;
-     }
-     
-     .rf-glass {
-       position: absolute;
-     
-       width: 36px;
-       height: 36px;
-     
-       border:
-         4px solid #c4b5fd;
-     
-       border-radius: 50%;
-     
-       background:
-         rgba(129,140,248,.08);
-     
-       box-shadow:
-         0 0 16px rgba(129,140,248,.22);
-     }
-     
-     .rf-handle {
-       position: absolute;
-     
-       left: 32px;
-       top: 31px;
-     
-       width: 6px;
-       height: 25px;
-     
-       border-radius: 999px;
-     
-       background:
-         linear-gradient(
-           180deg,
-           #c4b5fd,
-           #7c3aed
-         );
-     }
-     
-     /* =========================================================
-        MAIN MOVEMENT
-     
-        TOP → hide → RIGHT EDGE → hide → LEFT EDGE → hide
-        ========================================================= */
-     
-     @keyframes rf-bitmoji-peek {
-     
-       /* hidden */
-       0%,
-       10% {
-         transform:
-           translate(-50%, -96%);
-       }
-     
-       /* rise from TOP */
-       18% {
-         transform:
-           translate(-50%, -36%);
-       }
-     
-       /* hold while eyes work */
-       22%,
-       40% {
-         transform:
-           translate(-50%, -36%);
-       }
-     
-       /* retreat */
-       48% {
-         transform:
-           translate(-50%, -96%);
-       }
-     
-       /* appear from RIGHT */
-       58% {
-         transform:
-           translate(32%, -52%);
-       }
-     
-       63%,
-       72% {
-         transform:
-           translate(32%, -52%);
-       }
-     
-       /* leave RIGHT */
-       77% {
-         transform:
-           translate(32%, -96%);
-       }
-     
-       /* appear from LEFT */
-       84% {
-         transform:
-           translate(-132%, -52%);
-       }
-     
-       89%,
-       95% {
-         transform:
-           translate(-132%, -52%);
-       }
-     
-       /* leave LEFT */
-       100% {
-         transform:
-           translate(-50%, -96%);
-       }
-     }
+        /* glances: same 6s rhythm as one peek (cross-fade between poses) */
+        @keyframes rf-det-front {
+          0%, 33%, 68%, 100% { opacity: 1; }
+          37%, 64% { opacity: 0; }
+        }
+        @keyframes rf-det-right {
+          0%, 33%, 47%, 100% { opacity: 0; }
+          37%, 44% { opacity: 1; }
+        }
+        @keyframes rf-det-left {
+          0%, 47%, 68%, 100% { opacity: 0; }
+          51%, 64% { opacity: 1; }
+        }
 
         .rf-glow {
           position: absolute;
@@ -1261,16 +703,24 @@ export default function LandingPage() {
             grid-template-columns: 1fr;
           }
 
-          .rf-detective {
-      
-              scale: 0.78;
+          .rf-stage {
+            margin-top: 52px;
+          }
+
+          .rf-det {
+            --det-w: 64px;
+            left: 50%;
+            animation: rf-det-peek 18s cubic-bezier(0.45, 0, 0.25, 1) infinite;
           }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .rf-detective,
-          .rf-eye i {
+          .rf-det,
+          .rf-det-img {
             animation: none !important;
+          }
+          .rf-det {
+            transform: translateY(0);
           }
         }
       `}</style>
