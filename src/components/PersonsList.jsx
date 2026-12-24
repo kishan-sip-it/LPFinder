@@ -1,5 +1,7 @@
 "use client";
 
+import Emoji from "./Emoji";
+
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import StatusBadge from "./StatusBadge";
@@ -52,7 +54,7 @@ export default function PersonsList({
           href="/dashboard/persons/new"
           className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-700"
         >
-          ➕ New Report
+          <Emoji e="➕" /> New Report
         </Link>
       </div>
 
@@ -74,7 +76,7 @@ export default function PersonsList({
         </div>
         <div className="relative">
           <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-            🔍
+            <Emoji e="🔍" />
           </span>
           <input
             value={q}
@@ -97,7 +99,7 @@ export default function PersonsList({
       ) : persons.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-20 text-center">
           <div className="mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-slate-100 text-3xl">
-            {debouncedQ || filter !== "all" ? "🔍" : "🗂️"}
+            {debouncedQ || filter !== "all" ? <Emoji e="🔍" /> : <Emoji e="🗂️" />}
           </div>
           <h3 className="font-semibold text-slate-800">
             {debouncedQ || filter !== "all"
@@ -114,7 +116,7 @@ export default function PersonsList({
               href="/dashboard/persons/new"
               className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 font-semibold text-white transition hover:bg-indigo-700"
             >
-              ➕ Create report
+              <Emoji e="➕" /> Create report
             </Link>
           )}
         </div>
@@ -136,7 +138,7 @@ export default function PersonsList({
                   />
                 ) : (
                   <div className="grid h-full w-full place-items-center text-5xl text-slate-300">
-                    👤
+                    <Emoji e="👤" />
                   </div>
                 )}
                 <div className="absolute left-3 top-3">
@@ -152,7 +154,7 @@ export default function PersonsList({
                   {p.gender ? ` · ${p.gender}` : ""}
                 </p>
                 <p className="mt-2 flex items-center gap-1.5 truncate text-sm text-slate-500">
-                  📍 {p.lastSeenLocation || "Location unknown"}
+                  <Emoji e="📍" /> {p.lastSeenLocation || "Location unknown"}
                 </p>
               </div>
             </Link>

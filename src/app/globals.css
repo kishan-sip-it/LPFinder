@@ -287,3 +287,11 @@ body {
   border-radius: 999px;
   border: 2px solid #07070c;
 }
+/* Apple-style emoji images (see components/Emoji.jsx) */
+img.emoji {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  object-fit: contain;
+}

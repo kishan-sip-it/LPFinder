@@ -1,5 +1,7 @@
 "use client";
 
+import Emoji from "./Emoji";
+
 import Link from "next/link";
 
 export default function LandingPage() {
@@ -11,7 +13,7 @@ export default function LandingPage() {
       <div className="rf-shell">
         <header className="rf-header">
           <Link href="/" className="rf-brand">
-            <span className="rf-brand-icon">🧭</span>
+            <span className="rf-brand-icon"><Emoji e="🧭" /></span>
 
             <span>
               <strong>ReuniteFind</strong>

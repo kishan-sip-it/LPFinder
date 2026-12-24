@@ -1,5 +1,7 @@
 "use client";
 
+import Emoji from "./Emoji";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import StatusBadge from "./StatusBadge";
@@ -40,7 +42,7 @@ export default function PublicPersonDetail({ id }) {
     return (
       <main className="dashboard-theme min-h-screen grid place-items-center px-6">
         <div className="text-center">
-          <p className="text-5xl">🔎</p>
+          <p className="text-5xl"><Emoji e="🔎" /></p>
           <h1 className="mt-4 text-2xl font-bold text-white">
             Report not found
           </h1>
@@ -79,7 +81,7 @@ export default function PublicPersonDetail({ id }) {
               />
             ) : (
               <div className="grid h-full place-items-center text-7xl text-slate-700">
-                👤
+                <Emoji e="👤" />
               </div>
             )}
 

@@ -1,5 +1,7 @@
 "use client";
 
+import Emoji from "./Emoji";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "./AuthProvider";
@@ -50,7 +52,7 @@ export default function Overview() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Welcome back, {user?.name?.split(" ")[0]} 👋
+            Welcome back, {user?.name?.split(" ")[0]} <Emoji e="👋" />
           </h1>
           <p className="mt-1 text-slate-500">
             Here is an overview of your reported cases.
@@ -60,7 +62,7 @@ export default function Overview() {
           href="/dashboard/persons/new"
           className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-700"
         >
-          ➕ New Report
+          <Emoji e="➕" /> New Report
         </Link>
       </div>
 
@@ -74,7 +76,7 @@ export default function Overview() {
             <div
               className={`mb-3 grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${colorCls[c.color]} text-lg`}
             >
-              {c.icon}
+              <Emoji e={c.icon} />
             </div>
             {loading ? (
               <div className="h-8 w-12 animate-pulse rounded bg-slate-100" />
@@ -162,7 +164,7 @@ function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
       <div className="mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-slate-100 text-3xl">
-        🗂️
+        <Emoji e="🗂️" />
       </div>
       <h3 className="font-semibold text-slate-800">No reports yet</h3>
       <p className="mt-1 max-w-sm text-sm text-slate-500">
@@ -173,7 +175,7 @@ function EmptyState() {
         href="/dashboard/persons/new"
         className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 font-semibold text-white transition hover:bg-indigo-700"
       >
-        ➕ Create your first report
+        <Emoji e="➕" /> Create your first report
       </Link>
     </div>
   );

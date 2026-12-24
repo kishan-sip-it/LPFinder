@@ -1,5 +1,7 @@
 "use client";
 
+import Emoji from "./Emoji";
+
 import { useEffect, useState } from "react";
 import { useAuth } from "./AuthProvider";
 import Link from "next/link";
@@ -113,7 +115,7 @@ export default function PersonDetail({ personId }) {
   if (forbidden) {
     return (
       <div className="mx-auto max-w-md py-20 text-center">
-        <div className="text-5xl">🔒</div>
+        <div className="text-5xl"><Emoji e="🔒" /></div>
         <h2 className="mt-4 text-xl font-bold">Access denied</h2>
         <p className="mt-1 text-slate-500">
           This report does not belong to your account.
@@ -131,7 +133,7 @@ export default function PersonDetail({ personId }) {
   if (notFound || !person) {
     return (
       <div className="mx-auto max-w-md py-20 text-center">
-        <div className="text-5xl">🔎</div>
+        <div className="text-5xl"><Emoji e="🔎" /></div>
         <h2 className="mt-4 text-xl font-bold">Report not found</h2>
         <p className="mt-1 text-slate-500">
           It may have been removed or does not belong to your account.
@@ -168,7 +170,7 @@ export default function PersonDetail({ personId }) {
                 />
               ) : (
                 <div className="grid h-full w-full place-items-center text-6xl text-slate-300">
-                  👤
+                  <Emoji e="👤" />
                 </div>
               )}
             </div>
@@ -205,14 +207,14 @@ export default function PersonDetail({ personId }) {
                 href={`/dashboard/persons/${person.id}/edit`}
                 className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
               >
-                ✏️ Edit
+                <Emoji e="✏️" /> Edit
               </Link>
 
               <button
                 onClick={() => setConfirming(true)}
                 className="flex-1 rounded-xl border border-rose-200 px-4 py-2.5 font-semibold text-rose-600 transition hover:bg-rose-50"
               >
-                🗑️ Delete
+                <Emoji e="🗑️" /> Delete
               </button>
             </div>
           )}

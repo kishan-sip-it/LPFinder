@@ -1,5 +1,7 @@
 "use client";
 
+import Emoji from "./Emoji";
+
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import StatusBadge from "./StatusBadge";
@@ -116,7 +118,7 @@ export default function PublicPersonsList() {
           </div>
         ) : persons.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-violet-300/20 bg-white/5 p-16 text-center">
-            <div className="text-4xl">🔎</div>
+            <div className="text-4xl"><Emoji e="🔎" /></div>
 
             <h2 className="mt-4 text-xl font-bold text-white">
               No matching reports
@@ -144,7 +146,7 @@ export default function PublicPersonsList() {
                     />
                   ) : (
                     <div className="grid h-full place-items-center text-6xl text-slate-700">
-                      👤
+                      <Emoji e="👤" />
                     </div>
                   )}
 
@@ -164,7 +166,7 @@ export default function PublicPersonsList() {
                   </p>
 
                   <p className="mt-3 truncate text-sm text-slate-400">
-                    📍 {person.lastSeenLocation || "Location unknown"}
+                    <Emoji e="📍" /> {person.lastSeenLocation || "Location unknown"}
                   </p>
                 </div>
               </Link>

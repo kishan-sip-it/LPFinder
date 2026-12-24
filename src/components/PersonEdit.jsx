@@ -1,5 +1,7 @@
 "use client";
 
+import Emoji from "./Emoji";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PersonForm from "./PersonForm";
@@ -67,7 +69,7 @@ export default function PersonEdit({ personId }) {
   if (forbidden) {
     return (
       <div className="mx-auto max-w-md py-20 text-center">
-        <div className="text-5xl">🔒</div>
+        <div className="text-5xl"><Emoji e="🔒" /></div>
         <h2 className="mt-4 text-xl font-bold">Access denied</h2>
         <p className="mt-1 text-slate-500">
           You can only edit your own reports.
@@ -85,7 +87,7 @@ export default function PersonEdit({ personId }) {
   if (notFound || !person) {
     return (
       <div className="mx-auto max-w-md py-20 text-center">
-        <div className="text-5xl">🔎</div>
+        <div className="text-5xl"><Emoji e="🔎" /></div>
         <h2 className="mt-4 text-xl font-bold">Report not found</h2>
         <Link
           href="/dashboard/persons"

@@ -1,5 +1,7 @@
 "use client";
 
+import Emoji from "./Emoji";
+
 import { useRef, useState, useEffect, useCallback } from "react";
 
 export default function CameraCapture({ value, onChange }) {
@@ -88,7 +90,7 @@ export default function CameraCapture({ value, onChange }) {
           ) : (
             <div className="grid h-full w-full place-items-center bg-slate-100 text-slate-400">
               <div className="text-center">
-                <div className="text-5xl">📷</div>
+                <div className="text-5xl"><Emoji e="📷" /></div>
                 <p className="mt-2 text-sm">No photo yet</p>
               </div>
             </div>
@@ -109,7 +111,7 @@ export default function CameraCapture({ value, onChange }) {
             onClick={start}
             className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
           >
-            📷 Use camera
+            <Emoji e="📷" /> Use camera
           </button>
         ) : (
           <>
@@ -118,7 +120,7 @@ export default function CameraCapture({ value, onChange }) {
               onClick={capture}
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
             >
-              ⚡ Capture
+              <Emoji e="⚡" /> Capture
             </button>
             <button
               type="button"

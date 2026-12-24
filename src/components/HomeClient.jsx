@@ -1,5 +1,7 @@
 "use client";
 
+import Emoji from "./Emoji";
+
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "./AuthProvider";
@@ -57,7 +59,7 @@ export default function HomeClient() {
         <div className="absolute bottom-0 -left-20 h-80 w-80 rounded-full bg-fuchsia-400/20 blur-3xl" />
         <div className="relative flex items-center gap-3">
           <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white/15 text-2xl backdrop-blur">
-            🧭
+            <Emoji e="🧭" />
           </div>
           <span className="text-xl font-bold tracking-tight">ReuniteFind</span>
         </div>
@@ -96,7 +98,7 @@ export default function HomeClient() {
         <div className="w-full max-w-md">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600 text-xl text-white">
-              🧭
+              <Emoji e="🧭" />
             </div>
             <span className="text-lg font-bold">ReuniteFind</span>
           </div>
@@ -162,7 +164,7 @@ export default function HomeClient() {
               disabled={seeding}
               className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
             >
-              {seeding ? "Loading demo…" : "🚀 Explore live demo"}
+              {seeding ? "Loading demo…" : <><Emoji e="🚀" /> Explore live demo</>}
             </button>
 
             <p className="mt-6 text-center text-sm text-slate-500">

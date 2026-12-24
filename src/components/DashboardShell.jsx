@@ -1,5 +1,7 @@
 "use client";
 
+import Emoji from "./Emoji";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -51,7 +53,7 @@ export default function DashboardShell({ children }) {
         <div className="flex h-full flex-col">
           <div className="flex items-center gap-3 px-6 py-5">
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600 text-xl text-white">
-              🧭
+              <Emoji e="🧭" />
             </div>
             <span className="text-lg font-bold">ReuniteFind</span>
           </div>
@@ -67,7 +69,7 @@ export default function DashboardShell({ children }) {
                     : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
               >
-                <span className="text-lg">{item.icon}</span>
+                <span className="text-lg"><Emoji e={item.icon} /></span>
                 {item.label}
               </Link>
             ))}
