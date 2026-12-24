@@ -556,16 +556,35 @@ export default function LandingPage() {
           margin-left: calc(var(--det-w) / -2);
           transform-origin: 50% 100%;
           transform: translateY(105%);
-          filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
           animation:
             rf-det-peek 18s cubic-bezier(0.45, 0, 0.25, 1) infinite,
             rf-det-spot 18s steps(1, end) infinite;
           will-change: transform;
         }
 
+        /* soft violet glow behind him, so he reads as lit by the page */
+        .rf-det::before {
+          content: "";
+          position: absolute;
+          left: -45%;
+          right: -45%;
+          top: -20%;
+          bottom: -10%;
+          z-index: -1;
+          border-radius: 50%;
+          background: radial-gradient(
+            closest-side,
+            rgba(167, 139, 250, 0.38),
+            rgba(139, 92, 246, 0.16) 55%,
+            rgba(139, 92, 246, 0) 100%
+          );
+          filter: blur(6px);
+        }
+
         .rf-det-img {
           position: absolute;
           inset: 0;
+          filter: drop-shadow(0 8px 14px rgba(12, 6, 36, 0.55));
           width: 100%;
           height: 100%;
           object-fit: contain;
