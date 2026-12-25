@@ -28,7 +28,7 @@ function PersonCard({ person }) {
           <PersonPhoto person={person} rounded="rounded-none" className="aspect-[4/5] w-full" />
           <StatusPill status={person.status} className="absolute left-3 top-3 bg-night/80 backdrop-blur" />
           {person.isSample && (
-            <span className="absolute right-3 top-3 rounded-full bg-night/80 px-2 py-1 text-xs font-medium text-ink-2 backdrop-blur">
+            <span className="absolute bottom-3 left-3 rounded-full bg-night/80 px-2 py-1 text-xs font-medium text-ink-2 backdrop-blur">
               Sample case
             </span>
           )}
