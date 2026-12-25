@@ -9,7 +9,7 @@ if (!databaseUrl) {
 
 const pool = new Pool({ connectionString: databaseUrl });
 
-const TABLES = ["users", "lost_persons"];
+const TABLES = ["users", "lost_persons", "sightings"];
 
 try {
   const client = await pool.connect();

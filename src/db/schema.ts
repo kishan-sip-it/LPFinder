@@ -62,5 +62,26 @@ export const lostPersons = pgTable(
   })
 );
 
+// Public "I saw this person" reports. Anyone can add one; only the case owner and admins read them.
+export const sightings = pgTable(
+  "sightings",
+  {
+    id: serial("id").primaryKey(),
+    personId: integer("person_id")
+      .notNull()
+      .references(() => lostPersons.id, { onDelete: "cascade" }),
+    seenAt: varchar("seen_at", { length: 40 }),
+    location: varchar("location", { length: 240 }).notNull(),
+    details: text("details").notNull(),
+    reporterName: varchar("reporter_name", { length: 160 }),
+    reporterContact: varchar("reporter_contact", { length: 255 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => ({
+    personIdx: index("sightings_person_idx").on(table.personId),
+  })
+);
+
 export type User = typeof users.$inferSelect;
 export type LostPerson = typeof lostPersons.$inferSelect;
+export type Sighting = typeof sightings.$inferSelect;
