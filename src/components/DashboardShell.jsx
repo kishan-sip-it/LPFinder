@@ -7,6 +7,7 @@ import { FolderOpen, Home, LogOut, Plus, Search } from "lucide-react";
 import { useAuth } from "./AuthProvider";
 import BrandMark from "./ui/BrandMark";
 import Tip from "./ui/Tip";
+import { loginHref } from "@/lib/redirect";
 
 const NAV = [
   { href: "/dashboard", label: "Home", icon: Home },
@@ -24,8 +25,9 @@ export default function DashboardShell({ children }) {
   const menuRef = useRef(null);
 
   useEffect(() => {
-    if (!loading && !user) router.replace("/login");
-  }, [user, loading, router]);
+    // Send signed-out visitors to sign in, then back to the page they asked for.
+    if (!loading && !user) router.replace(loginHref(pathname, window.location.search));
+  }, [user, loading, router, pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -159,7 +161,7 @@ export default function DashboardShell({ children }) {
           </div>
         </header>
 
-        <main className="flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8">
+        <main id="main" className="flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8">
           {children}
         </main>
 

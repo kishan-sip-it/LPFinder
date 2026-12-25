@@ -2,10 +2,14 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { hashPassword, createSession, type UserRole } from "@/lib/auth";
+import { hit, tooMany, visitorKey } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const limited = await hit(`register:${visitorKey(req)}`, 20, 60 * 60);
+    if (!limited.ok) return tooMany("Too many accounts were made from this connection.", limited.retryAfter);
+
+    const body = await req.json().catch(() => ({}));
 
     const name = String(body.name || "").trim();
 
@@ -22,9 +26,16 @@ export async function POST(req: Request) {
       );
     }
 
-    if (password.length < 6) {
+    if (name.length > 160) {
+      return Response.json({ error: "Name is too long (160 characters at most)." }, { status: 400 });
+    }
+    if (email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return Response.json({ error: "Enter an email address like name@example.com." }, { status: 400 });
+    }
+    // bcrypt only reads the first 72 bytes, so longer passwords are refused rather than silently cut.
+    if (password.length < 8 || Buffer.byteLength(password) > 72) {
       return Response.json(
-        { error: "Password must be at least 6 characters." },
+        { error: "Choose a password of 8 to 72 characters." },
         { status: 400 }
       );
     }

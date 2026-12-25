@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatDate, missingLabel } from "@/lib/time";
-import { posterContact } from "@/lib/poster";
+import { posterContact, posterDescription } from "@/lib/poster";
 
 // Black-on-white A4 poster. Hidden on screen; the only thing printed from a case page.
 // Rendered straight into <body> so print CSS can hide everything else.
@@ -60,7 +60,7 @@ function PosterBody({ person, publicUrl }) {
             )}
           </div>
         </div>
-        {person.description && <p style={{ fontSize: "12pt", margin: "6mm 0 0" }}>{person.description}</p>}
+        {person.description && <p style={{ fontSize: "12pt", margin: "6mm 0 0" }}>{posterDescription(person.description)}</p>}
         <div style={{ marginTop: "auto", borderTop: "3px solid #000", paddingTop: "5mm", textAlign: "center" }}>
           <p style={{ fontSize: "15pt", margin: 0 }}>{contact.lead}</p>
           <p style={{ fontFamily: "var(--font-display)", fontSize: contact.big === publicUrl ? "20pt" : "40pt", fontWeight: 700, margin: "2mm 0", overflowWrap: "anywhere" }}>{contact.big}</p>

@@ -92,7 +92,16 @@ export default function PersonDetail({ personId }) {
     if (url.searchParams.get("print") !== "1") return;
     url.searchParams.delete("print");
     window.history.replaceState(null, "", url);
-    const t = setTimeout(() => window.print(), 400);
+    // Print once the poster and its photo have loaded (or after 5 s at most).
+    let t;
+    const started = Date.now();
+    const tryPrint = () => {
+      const poster = document.querySelector(".rf-poster");
+      const ready = poster && [...poster.querySelectorAll("img")].every((img) => img.complete);
+      if (ready || Date.now() - started > 5000) window.print();
+      else t = setTimeout(tryPrint, 150);
+    };
+    t = setTimeout(tryPrint, 150);
     return () => clearTimeout(t);
   }, [state]);
 

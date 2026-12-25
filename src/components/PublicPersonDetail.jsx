@@ -27,7 +27,7 @@ export default function PublicPersonDetail({ id }) {
   return (
     <div className="min-h-screen">
       <PublicHeader />
-      <main className="px-4 pb-16 sm:px-6 lg:px-10">
+      <main id="main" className="px-4 pb-16 sm:px-6 lg:px-10">
         {loading && (
           <div className="mx-auto grid max-w-[1480px] gap-6 lg:grid-cols-[380px_1fr]" aria-busy="true">
             <div className="aspect-[4/5] animate-pulse rounded-3xl bg-raised" />

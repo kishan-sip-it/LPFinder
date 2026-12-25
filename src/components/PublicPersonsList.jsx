@@ -105,7 +105,7 @@ export default function PublicPersonsList() {
   return (
     <div className="min-h-screen">
       <PublicHeader />
-      <main className="mx-auto w-full max-w-[1760px] px-4 pb-16 sm:px-6 lg:px-10">
+      <main id="main" className="mx-auto w-full max-w-[1760px] px-4 pb-16 sm:px-6 lg:px-10">
         <header className="mt-4 max-w-2xl">
           <h1 className="font-display text-5xl font-bold leading-none tracking-tight sm:text-6xl">Have you seen them?</h1>
           <p className="mt-3 text-lg text-ink-2">

@@ -19,3 +19,18 @@ test("poster falls back to email, then to the website", () => {
   assert.equal(n.lead, "If you have seen Sofia, please tell the family at");
   assert.equal(n.big, url);
 });
+
+import { posterDescription } from "./poster.js";
+
+test("short descriptions print whole", () => {
+  assert.equal(posterDescription("Went to the shop."), "Went to the shop.");
+  assert.equal(posterDescription(""), "");
+});
+
+test("long descriptions are cut at a word so the poster stays on one page", () => {
+  const long = "word ".repeat(300).trim();
+  const out = posterDescription(long, 500);
+  assert.ok(out.length <= 501, String(out.length));
+  assert.ok(out.endsWith("…"));
+  assert.ok(!out.slice(0, -1).endsWith(" "));
+});

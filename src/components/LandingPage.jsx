@@ -23,7 +23,7 @@ export default function LandingPage() {
   const count = missing?.length ?? 0;
 
   return (
-    <main className="rf-landing">
+    <main id="main" className="rf-landing">
       <div className="rf-glow rf-glow-left" />
       <div className="rf-glow rf-glow-right" />
 

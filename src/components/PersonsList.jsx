@@ -44,7 +44,7 @@ export default function PersonsList({ title = "My cases", description = "Every c
   }, [persons, filter, q]);
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-6">
+    <div className="w-full space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
@@ -75,7 +75,7 @@ export default function PersonsList({ title = "My cases", description = "Every c
       )}
 
       {persons && shown.length > 0 && (
-        <ul className="space-y-3 @container">
+        <ul className="grid gap-3 2xl:grid-cols-2">
           {shown.map((p) => (
             <CaseRow key={p.id} person={p} />
           ))}

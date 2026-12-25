@@ -5,9 +5,16 @@ import { db } from "@/db";
 import { users } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
-const SECRET = new TextEncoder().encode(
-  process.env.AUTH_SECRET || "dev-secret-find-lost-people-change-me-please"
-);
+// Sessions are signed with AUTH_SECRET. In production a missing or short secret is a hard error:
+// a guessable fallback would let anyone forge a sign-in.
+function secret() {
+  const value = process.env.AUTH_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    if (!value) throw new Error("AUTH_SECRET must be set in production.");
+    if (value.length < 32) console.warn("AUTH_SECRET is shorter than 32 characters; use a longer random value.");
+  }
+  return new TextEncoder().encode(value || "dev-secret-find-lost-people-change-me-please");
+}
 
 const COOKIE_NAME = "flp_session";
 
@@ -33,7 +40,7 @@ export async function createSession(payload: SessionPayload) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(SECRET);
+    .sign(secret());
 
   const store = await cookies();
 
@@ -58,7 +65,7 @@ export async function getSession(): Promise<SessionPayload | null> {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, SECRET);
+    const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] });
 
     return {
       userId: payload.userId as number,

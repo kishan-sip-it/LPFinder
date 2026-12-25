@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { UserRound } from "lucide-react";
 
 function initials(name = "") {
@@ -14,7 +17,9 @@ function initials(name = "") {
 // size: "sm" for list thumbnails, "lg" for the big case photo.
 export default function PersonPhoto({ person, className = "", rounded = "rounded-2xl", size = "lg" }) {
   const url = person?.photoUrl;
-  const hasPhoto = url && !url.startsWith("data:image/svg");
+  const [failedUrl, setFailedUrl] = useState(null);
+  // A photo that fails to load falls back to the placeholder instead of a broken image.
+  const hasPhoto = url && !url.startsWith("data:image/svg") && failedUrl !== url;
 
   if (hasPhoto) {
     return (
@@ -23,6 +28,7 @@ export default function PersonPhoto({ person, className = "", rounded = "rounded
         src={url}
         alt={`Photo of ${person.fullName}`}
         className={`${rounded} bg-raised object-cover ${className}`}
+        onError={() => setFailedUrl(url)}
       />
     );
   }

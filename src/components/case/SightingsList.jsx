@@ -48,6 +48,7 @@ export default function SightingsList({ personId, className = "" }) {
           No sightings yet. Share the case so more people see the photo. When someone sends a sighting, it shows up here.
         </p>
       )}
+      {items && items.length >= 200 && <p className="mb-3 text-sm text-ink-3">Showing the newest 200 sightings.</p>}
       {items && items.length > 0 && (
         <ol className="space-y-3">
           {items.map((s) => {

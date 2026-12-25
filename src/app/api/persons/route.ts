@@ -3,6 +3,7 @@ import { lostPersons } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { and, desc, eq, getTableColumns, ilike, or, sql } from "drizzle-orm";
 import { ensureSightingsTable } from "@/lib/sightings-table";
+import { cleanPerson } from "@/lib/person-fields";
 
 export const dynamic = "force-dynamic";
 
@@ -101,31 +102,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = await req.json();
-
-    const fullName =
-      typeof body.fullName === "string" ? body.fullName.trim() : "";
-
-    if (!fullName) {
-      return Response.json(
-        { error: "Full name is required." },
-        { status: 400 }
-      );
-    }
-
-    let age: number | null = null;
-
-    if (body.age !== undefined && body.age !== "" && body.age !== null) {
-      const parsedAge = Number(body.age);
-
-      if (!Number.isInteger(parsedAge) || parsedAge < 0) {
-        return Response.json(
-          { error: "Age must be a valid whole number." },
-          { status: 400 }
-        );
-      }
-
-      age = parsedAge;
+    const body = await req.json().catch(() => null);
+    const checked = cleanPerson(body);
+    if (!checked.ok) {
+      return Response.json({ error: checked.error }, { status: 400 });
     }
 
     const status: Status =
@@ -137,22 +117,9 @@ export async function POST(req: Request) {
       .insert(lostPersons)
       .values({
         userId: user.id,
-        fullName,
-        age,
-        gender: body.gender || null,
-        height: body.height || null,
-        complexion: body.complexion || null,
-        identifyingMarks: body.identifyingMarks || null,
-        photoUrl: body.photoUrl || null,
-        lastSeenLocation: body.lastSeenLocation || null,
-        lastSeenDate: body.lastSeenDate || null,
-        clothingDescription: body.clothingDescription || null,
+        ...checked.values,
+        fullName: checked.values.fullName as string,
         status,
-        description: body.description || null,
-        reporterName: body.reporterName || null,
-        reporterRelation: body.reporterRelation || null,
-        contactPhone: body.contactPhone || null,
-        contactEmail: body.contactEmail || null,
       })
       .returning();
 

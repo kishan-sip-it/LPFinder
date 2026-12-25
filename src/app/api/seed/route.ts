@@ -3,6 +3,7 @@ import { users, lostPersons } from "@/db/schema";
 import { and, eq, inArray, lt, notInArray } from "drizzle-orm";
 import { hashPassword } from "@/lib/auth";
 import { DEMO_EMAIL, DEMO_PASSWORD } from "@/lib/demo";
+import { hit, tooMany, visitorKey } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -105,7 +106,10 @@ const DEMO_PEOPLE = [
   },
 ];
 
-export async function POST() {
+export async function POST(req: Request) {
+  const limited = await hit(`seed:${visitorKey(req)}`, 20, 60 * 60);
+  if (!limited.ok) return tooMany("The demo was reset many times from this connection.", limited.retryAfter);
+
   // Ensure demo user exists
   let [demo] = await db
     .select()

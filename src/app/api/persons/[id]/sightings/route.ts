@@ -40,7 +40,8 @@ export async function GET(
       .select()
       .from(sightings)
       .where(eq(sightings.personId, personId))
-      .orderBy(desc(sightings.createdAt));
+      .orderBy(desc(sightings.createdAt))
+      .limit(200);
 
     return Response.json({ sightings: rows });
   } catch (error) {

@@ -13,3 +13,13 @@ export function posterContact(person, publicUrl) {
   }
   return { lead: `If you have seen ${first}, please tell the family at`, big: publicUrl, extra: null };
 }
+
+// Keep the poster on one A4 page: cut a long description at a word boundary.
+export function posterDescription(text, max = 500) {
+  if (!text) return "";
+  const t = text.trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}

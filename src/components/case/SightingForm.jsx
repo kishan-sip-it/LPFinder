@@ -133,7 +133,7 @@ export default function SightingForm({ person, className = "" }) {
             autoComplete="tel"
             value={form.reporterContact}
             onChange={set("reporterContact")}
-            hint="Only the family sees this, so they can call you back."
+            hint="Only the family and the site's administrators see this, so they can call you back. It is never shown publicly."
             maxLength={255}
           />
         </div>
@@ -142,6 +142,7 @@ export default function SightingForm({ person, className = "" }) {
             {failure}
           </p>
         )}
+        <p className="text-sm text-ink-3">If the person is in danger right now, call your local emergency number first.</p>
         <Button type="submit" icon={Send} size="lg" disabled={sending} className="w-full">
           {sending ? "Sending…" : "Send to the family"}
         </Button>

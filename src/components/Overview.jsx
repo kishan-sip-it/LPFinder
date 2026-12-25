@@ -118,7 +118,7 @@ export default function Overview() {
                 Search your cases
               </Link>
             </div>
-            <ul className="space-y-3 @container">
+            <ul className="space-y-3">
               {sorted.slice(0, 6).map((p) => (
                 <CaseRow key={p.id} person={p} />
               ))}

@@ -30,9 +30,18 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  // Load the signed-in user once on start. State is set only after the request answers.
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => active && setUser(data.user ?? null))
+      .catch(() => active && setUser(null))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const login = async (email, password) => {
     const res = await fetch("/api/auth/login", {

@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { lostPersons } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { cleanPerson } from "@/lib/person-fields";
 import { eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
@@ -123,18 +124,15 @@ export async function PATCH(
       );
     }
 
-    const body = await req.json();
-
-    const fullName =
-      typeof body.fullName === "string"
-        ? body.fullName.trim()
-        : existing.fullName;
-
-    if (!fullName) {
-      return Response.json(
-        { error: "Full name is required." },
-        { status: 400 }
-      );
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return Response.json({ error: "The case details could not be read." }, { status: 400 });
+    }
+    // An unchanged photo is not re-checked, so cases saved before these rules stay editable.
+    const incoming = body.photoUrl === existing.photoUrl ? { ...body, photoUrl: undefined } : body;
+    const checked = cleanPerson(incoming, { partial: true });
+    if (!checked.ok) {
+      return Response.json({ error: checked.error }, { status: 400 });
     }
 
     let status = existing.status;
@@ -160,48 +158,11 @@ export async function PATCH(
       status = body.status;
     }
 
-    let age = existing.age;
-
-    if (body.age !== undefined) {
-      if (body.age === "" || body.age === null) {
-        age = null;
-      } else {
-        const parsedAge = Number(body.age);
-
-        if (!Number.isInteger(parsedAge) || parsedAge < 0) {
-          return Response.json(
-            { error: "Age must be a valid whole number." },
-            { status: 400 }
-          );
-        }
-
-        age = parsedAge;
-      }
-    }
-
     const updatedRows = await db
       .update(lostPersons)
       .set({
-        fullName,
-        age,
-        gender: body.gender ?? existing.gender,
-        height: body.height ?? existing.height,
-        complexion: body.complexion ?? existing.complexion,
-        identifyingMarks:
-          body.identifyingMarks ?? existing.identifyingMarks,
-        photoUrl: body.photoUrl ?? existing.photoUrl,
-        lastSeenLocation:
-          body.lastSeenLocation ?? existing.lastSeenLocation,
-        lastSeenDate: body.lastSeenDate ?? existing.lastSeenDate,
-        clothingDescription:
-          body.clothingDescription ?? existing.clothingDescription,
+        ...checked.values,
         status,
-        description: body.description ?? existing.description,
-        reporterName: body.reporterName ?? existing.reporterName,
-        reporterRelation:
-          body.reporterRelation ?? existing.reporterRelation,
-        contactPhone: body.contactPhone ?? existing.contactPhone,
-        contactEmail: body.contactEmail ?? existing.contactEmail,
         updatedAt: new Date(),
       })
       .where(eq(lostPersons.id, personId))

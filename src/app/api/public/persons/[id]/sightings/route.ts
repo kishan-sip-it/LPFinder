@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { lostPersons, sightings, users } from "@/db/schema";
 import { DEMO_EMAIL } from "@/lib/demo";
+import { hit, tooMany, visitorKey } from "@/lib/rate-limit";
 import { ensureSightingsTable } from "@/lib/sightings-table";
 import { eq } from "drizzle-orm";
 
@@ -32,6 +33,9 @@ export async function POST(
       return Response.json({ error: "Invalid report id." }, { status: 400 });
     }
 
+    const limited = await hit(`sighting:${visitorKey(req)}`, 10, 60 * 60);
+    if (!limited.ok) return tooMany("Many sightings were sent from this connection.", limited.retryAfter);
+
     const body = await req.json().catch(() => ({}));
     const data = {
       seenAt: clean(body.seenAt, LIMITS.seenAt),
@@ -55,7 +59,7 @@ export async function POST(
     }
 
     const [person] = await db
-      .select({ id: lostPersons.id, ownerEmail: users.email })
+      .select({ id: lostPersons.id, status: lostPersons.status, ownerEmail: users.email })
       .from(lostPersons)
       .leftJoin(users, eq(users.id, lostPersons.userId))
       .where(eq(lostPersons.id, personId))
@@ -66,6 +70,14 @@ export async function POST(
     // Sample cases belong to the public demo account; a real sighting there would reach no family.
     if (person.ownerEmail === DEMO_EMAIL) {
       return Response.json({ error: "This is a sample case, so sightings can't be sent for it." }, { status: 403 });
+    }
+
+    if (person.status === "found") {
+      return Response.json({ error: "This person has been found, so the case no longer takes sightings." }, { status: 409 });
+    }
+    const perCase = await hit(`sighting-case:${personId}`, 30, 60 * 60);
+    if (!perCase.ok) {
+      return tooMany("This case got many sightings in the last hour. If it is urgent, call the family directly.", perCase.retryAfter);
     }
 
     await ensureSightingsTable();

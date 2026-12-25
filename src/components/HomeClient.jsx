@@ -64,7 +64,7 @@ export default function HomeClient() {
   const isLogin = mode === "login";
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+    <main id="main" className="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       {/* Story panel (laptop and up) */}
       <section className="relative hidden flex-col justify-between overflow-hidden border-r border-line/60 bg-[linear-gradient(150deg,#2a1d6b_0%,#3b1f7a_45%,#5b2a8c_100%)] p-12 lg:flex xl:p-16">
         <div aria-hidden="true" className="absolute -right-24 -top-24 size-96 rounded-full bg-white/10 blur-3xl" />
@@ -149,7 +149,7 @@ export default function HomeClient() {
                   label="Password"
                   type={showPassword ? "text" : "password"}
                   autoComplete={isLogin ? "current-password" : "new-password"}
-                  hint={isLogin ? undefined : "At least 6 characters."}
+                  hint={isLogin ? undefined : "8 characters or more."}
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   className="pr-12"
@@ -199,6 +199,6 @@ export default function HomeClient() {
           </div>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

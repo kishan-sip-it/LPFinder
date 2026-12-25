@@ -18,7 +18,7 @@ try {
 
     for (const table of TABLES) {
       await client.query(
-        `ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY`
+        `ALTER TABLE IF EXISTS public.${table} ENABLE ROW LEVEL SECURITY`
       );
     }
 
