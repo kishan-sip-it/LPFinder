@@ -1,9 +1,22 @@
 "use client";
 
-import Emoji from "./Emoji";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Camera, ImagePlus, RotateCcw, Trash2, X } from "lucide-react";
+import Button from "./ui/Button";
 
-import { useRef, useState, useEffect, useCallback } from "react";
+const MAX_SIDE = 1000;
 
+// Shrink any image to at most 1000px on its longest side as a JPEG data URL.
+function shrink(source, width, height) {
+  const scale = Math.min(1, MAX_SIDE / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  canvas.getContext("2d").drawImage(source, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.82);
+}
+
+// Photo of the missing person: choose from the phone/computer, or take one with the camera.
 export default function CameraCapture({ value, onChange }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
@@ -12,10 +25,8 @@ export default function CameraCapture({ value, onChange }) {
   const [error, setError] = useState("");
 
   const stop = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop());
-      streamRef.current = null;
-    }
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
     setActive(false);
   }, []);
 
@@ -24,13 +35,9 @@ export default function CameraCapture({ value, onChange }) {
   const start = async () => {
     setError("");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user" },
-        audio: false,
-      });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
       streamRef.current = stream;
       setActive(true);
-      // wait for the element to render
       setTimeout(() => {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -38,125 +45,101 @@ export default function CameraCapture({ value, onChange }) {
         }
       }, 50);
     } catch {
-      setError(
-        "Could not access the camera. Please allow permission or upload a photo instead."
-      );
+      setError("The camera could not be opened. Allow camera access, or choose a photo instead.");
     }
   };
 
   const capture = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth || 480;
-    canvas.height = video.videoHeight || 480;
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
-    onChange(dataUrl);
+    const v = videoRef.current;
+    if (!v) return;
+    onChange(shrink(v, v.videoWidth || 720, v.videoHeight || 720));
     stop();
   };
 
   const onFile = (e) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
-    if (file.size > 4 * 1024 * 1024) {
-      setError("Image too large. Please use one under 4MB.");
+    if (!file.type.startsWith("image/")) {
+      setError("That file isn't a photo. Choose a JPG or PNG image.");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => onChange(reader.result);
-    reader.readAsDataURL(file);
+    if (file.size > 15 * 1024 * 1024) {
+      setError("That photo is too large. Choose one under 15 MB.");
+      return;
+    }
+    setError("");
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      onChange(shrink(img, img.naturalWidth, img.naturalHeight));
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => {
+      setError("That photo could not be read. Try another one.");
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
   };
+
+  const hasPhoto = value && !value.startsWith("data:image/svg");
 
   return (
     <div className="space-y-3">
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
-        <div className="aspect-square w-full">
-          {active ? (
-            <video
-              ref={videoRef}
-              playsInline
-              muted
-              className="h-full w-full object-cover"
-            />
-          ) : value ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={value}
-              alt="Captured"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="grid h-full w-full place-items-center bg-slate-100 text-slate-400">
-              <div className="text-center">
-                <div className="text-5xl"><Emoji e="📷" /></div>
-                <p className="mt-2 text-sm">No photo yet</p>
-              </div>
-            </div>
-          )}
-        </div>
+      <div className="relative mx-auto aspect-[4/5] w-full max-w-xs overflow-hidden rounded-2xl border border-line bg-night/70">
+        {active ? (
+          <video ref={videoRef} playsInline muted className="size-full object-cover" />
+        ) : hasPhoto ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={value} alt="Photo you added" className="size-full object-cover" />
+        ) : (
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="grid size-full place-items-center p-6 text-center text-ink-3 hover:text-ink-2"
+          >
+            <span>
+              <ImagePlus aria-hidden="true" className="mx-auto size-12" strokeWidth={1.5} />
+              <span className="mt-3 block text-[15px] font-semibold text-ink-2">Add a clear, recent photo</span>
+              <span className="mt-1 block text-sm">A face looking at the camera works best.</span>
+            </span>
+          </button>
+        )}
       </div>
 
       {error && (
-        <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+        <p role="alert" className="rounded-xl bg-alert/10 px-3 py-2 text-sm text-alert ring-1 ring-alert/30">
           {error}
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {!active ? (
-          <button
-            type="button"
-            onClick={start}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
-          >
-            <Emoji e="📷" /> Use camera
-          </button>
+      <input ref={fileRef} type="file" accept="image/*" onChange={onFile} className="sr-only" tabIndex={-1} aria-hidden="true" />
+
+      <div className="flex flex-wrap justify-center gap-2">
+        {active ? (
+          <>
+            <Button icon={Camera} onClick={capture}>
+              Take photo
+            </Button>
+            <Button variant="ghost" icon={X} onClick={stop}>
+              Cancel
+            </Button>
+          </>
         ) : (
           <>
-            <button
-              type="button"
-              onClick={capture}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
-            >
-              <Emoji e="⚡" /> Capture
-            </button>
-            <button
-              type="button"
-              onClick={stop}
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-            >
-              Cancel
-            </button>
+            <Button icon={hasPhoto ? RotateCcw : ImagePlus} onClick={() => fileRef.current?.click()}>
+              {hasPhoto ? "Change photo" : "Choose a photo"}
+            </Button>
+            <Button variant="secondary" icon={Camera} onClick={start}>
+              Use camera
+            </Button>
+            {hasPhoto && (
+              <Button variant="ghost" icon={Trash2} onClick={() => onChange("")}>
+                Remove
+              </Button>
+            )}
           </>
         )}
-
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-        >
-          ⬆️ Upload
-        </button>
-
-        {value && !active && (
-          <button
-            type="button"
-            onClick={() => onChange("")}
-            className="rounded-xl border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-600 transition hover:bg-rose-50"
-          >
-            Remove
-          </button>
-        )}
-
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          onChange={onFile}
-          className="hidden"
-        />
       </div>
     </div>
   );

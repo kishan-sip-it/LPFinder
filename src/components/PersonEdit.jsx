@@ -1,9 +1,8 @@
 "use client";
 
-import Emoji from "./Emoji";
-
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { ArrowLeft, Lock, SearchX } from "lucide-react";
+import Button from "./ui/Button";
 import PersonForm from "./PersonForm";
 
 export default function PersonEdit({ personId }) {
@@ -59,42 +58,22 @@ export default function PersonEdit({ personId }) {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl space-y-4">
-        <div className="h-8 w-48 animate-pulse rounded bg-slate-200" />
-        <div className="h-96 animate-pulse rounded-2xl bg-slate-200" />
+      <div className="mx-auto max-w-3xl space-y-4" aria-busy="true">
+        <div className="h-9 w-64 animate-pulse rounded-xl bg-raised" />
+        <div className="h-96 animate-pulse rounded-2xl bg-raised" />
       </div>
     );
   }
 
-  if (forbidden) {
+  if (forbidden || notFound || !person) {
+    const Icon = forbidden ? Lock : SearchX;
     return (
       <div className="mx-auto max-w-md py-20 text-center">
-        <div className="text-5xl"><Emoji e="🔒" /></div>
-        <h2 className="mt-4 text-xl font-bold">Access denied</h2>
-        <p className="mt-1 text-slate-500">
-          You can only edit your own reports.
-        </p>
-        <Link
-          href="/dashboard/persons"
-          className="mt-6 inline-block rounded-xl bg-indigo-600 px-5 py-2.5 font-semibold text-white"
-        >
-          Back to reports
-        </Link>
-      </div>
-    );
-  }
-
-  if (notFound || !person) {
-    return (
-      <div className="mx-auto max-w-md py-20 text-center">
-        <div className="text-5xl"><Emoji e="🔎" /></div>
-        <h2 className="mt-4 text-xl font-bold">Report not found</h2>
-        <Link
-          href="/dashboard/persons"
-          className="mt-6 inline-block rounded-xl bg-indigo-600 px-5 py-2.5 font-semibold text-white"
-        >
-          Back to reports
-        </Link>
+        <Icon aria-hidden="true" className="mx-auto size-12 text-ink-3" />
+        <h1 className="mt-4 text-2xl font-bold">{forbidden ? "Only the family who posted this case can edit it" : "We couldn't find this case"}</h1>
+        <Button href="/my-reports" icon={ArrowLeft} className="mt-6">
+          Back to my cases
+        </Button>
       </div>
     );
   }
