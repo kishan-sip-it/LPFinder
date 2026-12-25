@@ -52,12 +52,21 @@ export async function GET(req: Request) {
       );
     }
 
-    await ensureSightingsTable();
+    // The list must load even if the sightings table can't be set up; counts show 0 then.
+    let sightingsReady = true;
+    try {
+      await ensureSightingsTable();
+    } catch (error) {
+      sightingsReady = false;
+      console.error("SIGHTINGS TABLE SETUP ERROR:", error);
+    }
 
     const persons = await db
       .select({
         ...getTableColumns(lostPersons),
-        sightingCount: sql<number>`(select cast(count(*) as int) from sightings s where s.person_id = "lost_persons"."id")`,
+        sightingCount: sightingsReady
+          ? sql<number>`(select cast(count(*) as int) from sightings s where s.person_id = "lost_persons"."id")`
+          : sql<number>`0`,
       })
       .from(lostPersons)
       .where(filters.length ? and(...filters) : undefined)

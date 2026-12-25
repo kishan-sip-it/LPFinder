@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Camera, Eye, EyeOff, PlayCircle, Share2, ShieldCheck } from "lucide-react";
 import { useAuth } from "./AuthProvider";
+import { safeNext } from "@/lib/redirect";
 import BrandMark from "./ui/BrandMark";
 import Button from "./ui/Button";
 import { Input } from "./ui/Field";
@@ -24,7 +25,7 @@ export default function HomeClient() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [seeding, setSeeding] = useState(false);
-  const next = params.get("next") || "/dashboard";
+  const next = safeNext(params.get("next"));
 
   useEffect(() => {
     if (!loading && user) router.replace(next);

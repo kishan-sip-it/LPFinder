@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { users, lostPersons } from "@/db/schema";
-import { eq, count } from "drizzle-orm";
+import { and, eq, inArray, lt, notInArray } from "drizzle-orm";
 import { hashPassword } from "@/lib/auth";
 import { DEMO_EMAIL, DEMO_PASSWORD } from "@/lib/demo";
 
@@ -128,47 +128,47 @@ export async function POST() {
       .returning();
   }
 
-  const [{ value: existingCount }] = await db
-    .select({ value: count() })
-    .from(lostPersons)
-    .where(eq(lostPersons.userId, demo.id));
+  // The demo login is public, so anyone can change the sample cases. Each call puts
+  // them back: canonical fields restored, missing ones re-added, and cases a visitor
+  // added more than an hour ago removed (newer ones stay so a visitor mid-tour keeps theirs).
+  const canonical = (p: (typeof DEMO_PEOPLE)[number]) => ({
+    age: p.age,
+    gender: p.gender,
+    height: p.height,
+    complexion: p.complexion,
+    identifyingMarks: p.identifyingMarks,
+    photoUrl: DEMO_PHOTOS[p.fullName] ?? null,
+    lastSeenLocation: p.lastSeenLocation,
+    lastSeenDate: p.lastSeenDate,
+    clothingDescription: p.clothingDescription,
+    status: p.status,
+    description: p.description,
+    reporterName: p.reporterName,
+    reporterRelation: p.reporterRelation,
+    contactPhone: p.contactPhone,
+    contactEmail: p.contactEmail,
+  });
+  const names = DEMO_PEOPLE.map((p) => p.fullName);
+  const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
 
-  if (existingCount === 0) {
-    await db.insert(lostPersons).values(
-      DEMO_PEOPLE.map((p) => ({
-        userId: demo.id,
-        fullName: p.fullName,
-        age: p.age,
-        gender: p.gender,
-        height: p.height,
-        complexion: p.complexion,
-        identifyingMarks: p.identifyingMarks,
-        photoUrl: DEMO_PHOTOS[p.fullName] ?? null,
-        lastSeenLocation: p.lastSeenLocation,
-        lastSeenDate: p.lastSeenDate,
-        clothingDescription: p.clothingDescription,
-        status: p.status,
-        description: p.description,
-        reporterName: p.reporterName,
-        reporterRelation: p.reporterRelation,
-        contactPhone: p.contactPhone,
-        contactEmail: p.contactEmail,
-      }))
-    );
-  }
+  await db
+    .delete(lostPersons)
+    .where(and(eq(lostPersons.userId, demo.id), notInArray(lostPersons.fullName, names), lt(lostPersons.createdAt, hourAgo)));
 
-  // Older demo cases used generated SVG initials as photos; swap them for the
-  // demo portrait (or no photo). Only the demo account's own cases are touched.
-  const demoCases = await db
-    .select({ id: lostPersons.id, fullName: lostPersons.fullName, photoUrl: lostPersons.photoUrl })
+  const existing = await db
+    .select({ id: lostPersons.id, fullName: lostPersons.fullName })
     .from(lostPersons)
-    .where(eq(lostPersons.userId, demo.id));
-  for (const c of demoCases) {
-    if (c.photoUrl?.startsWith("data:image/svg")) {
+    .where(and(eq(lostPersons.userId, demo.id), inArray(lostPersons.fullName, names)));
+  const have = new Set(existing.map((c) => c.fullName));
+
+  for (const p of DEMO_PEOPLE) {
+    if (have.has(p.fullName)) {
       await db
         .update(lostPersons)
-        .set({ photoUrl: DEMO_PHOTOS[c.fullName] ?? null })
-        .where(eq(lostPersons.id, c.id));
+        .set({ ...canonical(p), updatedAt: new Date() })
+        .where(and(eq(lostPersons.userId, demo.id), eq(lostPersons.fullName, p.fullName)));
+    } else {
+      await db.insert(lostPersons).values({ userId: demo.id, fullName: p.fullName, ...canonical(p) });
     }
   }
 

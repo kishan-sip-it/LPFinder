@@ -143,7 +143,16 @@ export default function CaseView({ person, top = null, side = null, audience = "
           {/* Sightings: under the details, or a third column on wide screens */}
           <aside className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-2 2xl:col-start-3 2xl:row-span-2 2xl:row-start-1 2xl:self-start">
             {side}
-            {showSightingForm && <SightingForm person={person} />}
+            {showSightingForm && !person.isSample && <SightingForm person={person} />}
+            {showSightingForm && person.isSample && (
+              <Card>
+                <CardTitle icon={Info}>This is a sample case</CardTitle>
+                <p className="text-[15px] leading-relaxed text-ink-2">
+                  It shows how a real case looks, so there is no family to send a sighting to. Real cases have a form here to tell
+                  the family where and when you saw the person.
+                </p>
+              </Card>
+            )}
           </aside>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { db } from "@/db";
-import { lostPersons, sightings } from "@/db/schema";
+import { lostPersons, sightings, users } from "@/db/schema";
+import { DEMO_EMAIL } from "@/lib/demo";
 import { ensureSightingsTable } from "@/lib/sightings-table";
 import { eq } from "drizzle-orm";
 
@@ -54,12 +55,17 @@ export async function POST(
     }
 
     const [person] = await db
-      .select({ id: lostPersons.id })
+      .select({ id: lostPersons.id, ownerEmail: users.email })
       .from(lostPersons)
+      .leftJoin(users, eq(users.id, lostPersons.userId))
       .where(eq(lostPersons.id, personId))
       .limit(1);
     if (!person) {
       return Response.json({ error: "Report not found." }, { status: 404 });
+    }
+    // Sample cases belong to the public demo account; a real sighting there would reach no family.
+    if (person.ownerEmail === DEMO_EMAIL) {
+      return Response.json({ error: "This is a sample case, so sightings can't be sent for it." }, { status: 403 });
     }
 
     await ensureSightingsTable();

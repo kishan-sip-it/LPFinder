@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Clock, Eye, MapPin, Phone, UserRound } from "lucide-react";
 import Card, { CardTitle } from "../ui/Card";
-import { telHref } from "@/lib/contact";
+import { contactKind, telHref } from "@/lib/contact";
 
 function when(s) {
   const value = s.seenAt || s.createdAt;
@@ -51,7 +51,8 @@ export default function SightingsList({ personId, className = "" }) {
       {items && items.length > 0 && (
         <ol className="space-y-3">
           {items.map((s) => {
-            const tel = telHref(s.reporterContact);
+            const kind = contactKind(s.reporterContact);
+            const tel = kind === "phone" ? telHref(s.reporterContact) : null;
             return (
               <li key={s.id} className="rounded-xl border border-line bg-night/50 p-4">
                 <p className="flex items-start gap-2 font-semibold text-ink">
@@ -75,10 +76,12 @@ export default function SightingsList({ personId, className = "" }) {
                           <Phone aria-hidden="true" className="size-4" />
                           {s.reporterContact}
                         </a>
-                      ) : (
+                      ) : kind === "email" ? (
                         <a href={`mailto:${s.reporterContact}`} className="min-h-11 content-center font-semibold text-brand-soft">
                           {s.reporterContact}
                         </a>
+                      ) : (
+                        <span className="font-semibold text-ink">{s.reporterContact}</span>
                       ))}
                   </p>
                 )}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatDate, missingLabel } from "@/lib/time";
+import { posterContact } from "@/lib/poster";
 
 // Black-on-white A4 poster. Hidden on screen; the only thing printed from a case page.
 // Rendered straight into <body> so print CSS can hide everything else.
@@ -15,6 +16,7 @@ export default function Poster({ person, publicUrl }) {
 }
 
 function PosterBody({ person, publicUrl }) {
+  const contact = posterContact(person, publicUrl);
   const hasPhoto = person.photoUrl && !person.photoUrl.startsWith("data:image/svg");
   const facts = [
     person.age ? `${person.age} years old` : null,
@@ -60,10 +62,9 @@ function PosterBody({ person, publicUrl }) {
         </div>
         {person.description && <p style={{ fontSize: "12pt", margin: "6mm 0 0" }}>{person.description}</p>}
         <div style={{ marginTop: "auto", borderTop: "3px solid #000", paddingTop: "5mm", textAlign: "center" }}>
-          <p style={{ fontSize: "15pt", margin: 0 }}>If you have seen {person.fullName.split(" ")[0]}, please call</p>
-          {person.contactPhone && (
-            <p style={{ fontFamily: "var(--font-display)", fontSize: "40pt", fontWeight: 700, margin: "2mm 0" }}>{person.contactPhone}</p>
-          )}
+          <p style={{ fontSize: "15pt", margin: 0 }}>{contact.lead}</p>
+          <p style={{ fontFamily: "var(--font-display)", fontSize: contact.big === publicUrl ? "20pt" : "40pt", fontWeight: 700, margin: "2mm 0", overflowWrap: "anywhere" }}>{contact.big}</p>
+          {contact.extra && <p style={{ fontSize: "13pt", margin: "0 0 2mm" }}>{contact.extra}</p>}
           {person.reporterName && (
             <p style={{ fontSize: "12pt", margin: 0 }}>
               {person.reporterName}

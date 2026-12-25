@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, History } from "lucide-react";
 import { useAuth } from "./AuthProvider";
+import { hasCountryCode } from "@/lib/contact";
 import CameraCapture from "./CameraCapture";
 import Button from "./ui/Button";
 import Card from "./ui/Card";
@@ -40,6 +41,8 @@ export default function PersonForm({ initial = null, personId = null }) {
   const [busy, setBusy] = useState(false);
   const [restored, setRestored] = useState(false);
   const loaded = useRef(isEdit);
+  const saveTimer = useRef(null);
+  const submitted = useRef(false);
   const topRef = useRef(null);
   const isAdmin = user?.role === "admin";
 
@@ -64,8 +67,9 @@ export default function PersonForm({ initial = null, personId = null }) {
 
   // Save the draft as the family types (new reports only).
   useEffect(() => {
-    if (isEdit || !loaded.current) return;
-    const t = setTimeout(() => {
+    if (isEdit || !loaded.current || submitted.current) return;
+    saveTimer.current = setTimeout(() => {
+      if (submitted.current) return;
       try {
         localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
       } catch {
@@ -75,7 +79,7 @@ export default function PersonForm({ initial = null, personId = null }) {
         } catch {}
       }
     }, 400);
-    return () => clearTimeout(t);
+    return () => clearTimeout(saveTimer.current);
   }, [form, isEdit]);
 
   const set = (k) => (e) => {
@@ -122,7 +126,12 @@ export default function PersonForm({ initial = null, personId = null }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "The case could not be saved. Please try again.");
-      if (!isEdit) localStorage.removeItem(DRAFT_KEY);
+      if (!isEdit) {
+        // Stop a pending draft save from writing the posted case back.
+        submitted.current = true;
+        clearTimeout(saveTimer.current);
+        localStorage.removeItem(DRAFT_KEY);
+      }
       router.push(`/dashboard/persons/${data.person.id}`);
       router.refresh();
     } catch (err) {
@@ -227,7 +236,7 @@ export default function PersonForm({ initial = null, personId = null }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <Input label="Your name" value={form.reporterName} onChange={set("reporterName")} autoComplete="name" />
               <Input label="Your relation to them" value={form.reporterRelation} onChange={set("reporterRelation")} placeholder="e.g. Mother, brother, friend" />
-              <Input label="Phone number" type="tel" inputMode="tel" autoComplete="tel" value={form.contactPhone} onChange={set("contactPhone")} hint="With country code, e.g. +91 98100 12345. Used for the Call and WhatsApp buttons." />
+              <Input label="Phone number" type="tel" inputMode="tel" autoComplete="tel" value={form.contactPhone} onChange={set("contactPhone")} hint={(form.contactPhone || "").trim() && !hasCountryCode(form.contactPhone) ? "Add your country code, e.g. +91, so the WhatsApp button works. Calls work either way." : "With country code, e.g. +91 98100 12345. Used for the Call and WhatsApp buttons."} />
               <Input label="Email" type="email" inputMode="email" autoComplete="email" value={form.contactEmail} onChange={set("contactEmail")} />
             </div>
           )}
