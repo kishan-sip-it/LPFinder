@@ -41,10 +41,10 @@ export default function SightingsList({ personId, className = "" }) {
         Sightings from the public
       </CardTitle>
 
-      {error && <p className="text-[15px] text-alert">{error}</p>}
+      {error && <p className="text-base text-alert">{error}</p>}
       {!error && items === null && <div className="h-16 animate-pulse rounded-xl bg-raised" />}
       {items && items.length === 0 && (
-        <p className="text-[15px] text-ink-2">
+        <p className="text-base text-ink-2">
           No sightings yet. Share the case so more people see the photo. When someone sends a sighting, it shows up here.
         </p>
       )}
@@ -63,7 +63,7 @@ export default function SightingsList({ personId, className = "" }) {
                   <Clock aria-hidden="true" className="size-3.5" />
                   {when(s)}
                 </p>
-                <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{s.details}</p>
+                <p className="mt-2 whitespace-pre-line text-base leading-relaxed text-ink-2">{s.details}</p>
                 {(s.reporterName || s.reporterContact) && (
                   <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-3 text-sm text-ink-2">
                     <span className="inline-flex items-center gap-1.5">

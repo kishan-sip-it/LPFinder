@@ -18,7 +18,7 @@ export default function FilterPills({ value, onChange, counts }) {
             role="tab"
             aria-selected={active}
             onClick={() => onChange(f.key)}
-            className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition ${
+            className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-base font-semibold transition ${
               active ? "bg-brand-strong text-white" : "border border-line bg-surface/80 text-ink-2 hover:text-ink"
             }`}
           >

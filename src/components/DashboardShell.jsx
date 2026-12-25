@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { FolderOpen, Home, LogOut, Plus, Search } from "lucide-react";
 import { useAuth } from "./AuthProvider";
 import BrandMark from "./ui/BrandMark";
+import Tip from "./ui/Tip";
 
 const NAV = [
   { href: "/dashboard", label: "Home", icon: Home },
@@ -71,7 +72,7 @@ export default function DashboardShell({ children }) {
         <div className="px-3">
           <Link
             href={REPORT.href}
-            className={`mb-4 flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-[15px] font-semibold text-white transition ${
+            className={`mb-4 flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-base font-semibold text-white transition ${
               isActive(REPORT.href) ? "bg-brand" : "bg-brand-strong hover:bg-brand"
             }`}
           >
@@ -89,7 +90,7 @@ export default function DashboardShell({ children }) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition ${
+                className={`flex h-11 items-center gap-3 rounded-xl px-3 text-base font-semibold transition ${
                   active
                     ? "bg-raised text-ink shadow-[inset_3px_0_0_var(--color-brand-soft)]"
                     : "text-ink-2 hover:bg-raised/60 hover:text-ink"
@@ -115,7 +116,7 @@ export default function DashboardShell({ children }) {
           <button
             type="button"
             onClick={signOut}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-line text-sm font-medium text-ink-2 transition hover:bg-raised hover:text-ink"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line text-sm font-semibold text-ink-2 transition hover:bg-raised hover:text-ink"
           >
             <LogOut aria-hidden="true" className="size-4" />
             Sign out
@@ -125,20 +126,22 @@ export default function DashboardShell({ children }) {
 
       <div className="flex min-h-screen min-w-0 flex-col">
         {/* Top bar (phone and tablet) */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line/70 bg-night/85 px-4 backdrop-blur-md lg:hidden">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line/70 bg-night/95 px-4 lg:hidden">
           <BrandMark href="/dashboard" size="sm" />
           <div className="relative" ref={menuRef}>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-expanded={menuOpen}
-              aria-label={`Account menu for ${user.name}`}
-              className="grid size-11 place-items-center rounded-full"
-            >
-              <span className="grid size-9 place-items-center rounded-full bg-brand/25 font-semibold text-brand-soft">
-                {user.name?.[0]?.toUpperCase() || "U"}
-              </span>
-            </button>
+            <Tip label="Open account menu" side="bottom" align="end">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-expanded={menuOpen}
+                aria-label={`Account menu for ${user.name}`}
+                className="grid size-11 place-items-center rounded-full"
+              >
+                <span className="grid size-9 place-items-center rounded-full bg-brand/25 font-semibold text-brand-soft">
+                  {user.name?.[0]?.toUpperCase() || "U"}
+                </span>
+              </button>
+            </Tip>
             {menuOpen && (
               <div className="absolute right-0 top-12 w-64 rounded-2xl border border-line bg-surface p-3 shadow-2xl">
                 <p className="truncate px-2 text-sm font-semibold text-ink">{user.name}</p>
@@ -146,7 +149,7 @@ export default function DashboardShell({ children }) {
                 <button
                   type="button"
                   onClick={signOut}
-                  className="flex h-11 w-full items-center gap-2 rounded-xl px-2 text-[15px] text-ink-2 hover:bg-raised hover:text-ink"
+                  className="flex h-11 w-full items-center gap-2 rounded-xl px-2 text-base text-ink-2 hover:bg-raised hover:text-ink"
                 >
                   <LogOut aria-hidden="true" className="size-5" />
                   Sign out
@@ -163,7 +166,7 @@ export default function DashboardShell({ children }) {
         {/* Bottom tabs (phone and tablet) */}
         <nav
           aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line/80 bg-night/92 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-md lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line/80 bg-night/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 lg:hidden"
         >
           {[NAV[0], NAV[1], REPORT, NAV[2]].map((item) => {
             const active = isActive(item.href);
@@ -174,7 +177,7 @@ export default function DashboardShell({ children }) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium"
+                className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold"
               >
                 <span
                   className={`grid h-8 w-12 place-items-center rounded-full transition ${

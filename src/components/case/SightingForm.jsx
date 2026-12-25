@@ -28,12 +28,24 @@ export default function SightingForm({ person, className = "" }) {
     if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
   };
 
+  const RULES = {
+    location: (v) => (v.trim().length < 3 ? "Tell us where you saw them." : undefined),
+    details: (v) => (v.trim().length < 5 ? "Tell us a little about what you saw." : undefined),
+  };
+  // Check a required field when the user leaves it; typing clears the error (see set).
+  const blur = (k) => () => {
+    const msg = RULES[k](form[k]);
+    if (msg) setErrors((x) => ({ ...x, [k]: msg }));
+  };
+
   const submit = async (e) => {
     e.preventDefault();
     if (sending) return;
     const next = {};
-    if (form.location.trim().length < 3) next.location = "Tell us where you saw them.";
-    if (form.details.trim().length < 5) next.details = "Tell us a little about what you saw.";
+    for (const k of Object.keys(RULES)) {
+      const msg = RULES[k](form[k]);
+      if (msg) next[k] = msg;
+    }
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -64,7 +76,7 @@ export default function SightingForm({ person, className = "" }) {
           <CircleCheck aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-found" />
           <div>
             <h2 className="text-lg font-semibold">Thank you. The family can now see your sighting.</h2>
-            <p className="mt-1 text-[15px] text-ink-2">
+            <p className="mt-1 text-base text-ink-2">
               If you left your contact, they may call you. If {firstName} is in danger right now, call the police.
             </p>
             <button
@@ -73,7 +85,7 @@ export default function SightingForm({ person, className = "" }) {
                 setForm({ ...EMPTY, seenAt: nowLocal() });
                 setSent(false);
               }}
-              className="mt-3 text-[15px] font-semibold text-brand-soft underline-offset-4 hover:underline"
+              className="mt-3 text-base font-semibold text-brand-soft underline-offset-4 hover:underline"
             >
               Send another sighting
             </button>
@@ -86,7 +98,7 @@ export default function SightingForm({ person, className = "" }) {
   return (
     <Card className={className} id="sighting">
       <CardTitle>Have you seen {firstName}?</CardTitle>
-      <p className="-mt-2 mb-4 text-[15px] text-ink-2">
+      <p className="-mt-2 mb-4 text-base text-ink-2">
         Tell the family where and when. You don&apos;t need an account.
       </p>
       <form onSubmit={submit} noValidate className="space-y-4">
@@ -96,6 +108,7 @@ export default function SightingForm({ person, className = "" }) {
             label="Where did you see them?"
             value={form.location}
             onChange={set("location")}
+            onBlur={blur("location")}
             error={errors.location}
             placeholder="Street, landmark, bus stop…"
             maxLength={240}
@@ -106,6 +119,7 @@ export default function SightingForm({ person, className = "" }) {
           label="What did you see?"
           value={form.details}
           onChange={set("details")}
+          onBlur={blur("details")}
           error={errors.details}
           hint="What they wore, who they were with, which way they went."
           maxLength={2000}

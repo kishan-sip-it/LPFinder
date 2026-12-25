@@ -100,7 +100,7 @@ export default function CameraCapture({ value, onChange }) {
           >
             <span>
               <ImagePlus aria-hidden="true" className="mx-auto size-12" strokeWidth={1.5} />
-              <span className="mt-3 block text-[15px] font-semibold text-ink-2">Add a clear, recent photo</span>
+              <span className="mt-3 block text-base font-semibold text-ink-2">Add a clear, recent photo</span>
               <span className="mt-1 block text-sm">A face looking at the camera works best.</span>
             </span>
           </button>

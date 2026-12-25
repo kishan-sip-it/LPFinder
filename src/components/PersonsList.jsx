@@ -48,20 +48,20 @@ export default function PersonsList({ title = "My cases", description = "Every c
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-          <p className="mt-1 text-[16px] text-ink-2">{description}</p>
+          <p className="mt-1 text-base text-ink-2">{description}</p>
         </div>
         <Button href="/dashboard/persons/new" icon={Plus} className="hidden sm:inline-flex">
           Report someone missing
         </Button>
       </header>
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <FilterPills value={filter} onChange={setFilter} counts={persons ? counts : null} />
         <SearchBox value={q} onChange={setQ} placeholder="Search by name or place" className="lg:w-80" />
       </div>
 
       {failed && (
-        <p role="alert" className="rounded-xl bg-alert/10 px-4 py-3 text-[15px] text-alert ring-1 ring-alert/30">
+        <p role="alert" className="rounded-xl bg-alert/10 px-4 py-3 text-base text-alert ring-1 ring-alert/30">
           Your cases could not be loaded. Check your connection and refresh the page.
         </p>
       )}

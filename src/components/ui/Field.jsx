@@ -6,7 +6,7 @@ const CONTROL =
 function Wrap({ id, label, hint, error, children }) {
   return (
     <div className="block">
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink-2">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-ink-2">
         {label}
       </label>
       {children}

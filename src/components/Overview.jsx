@@ -54,7 +54,7 @@ export default function Overview() {
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Hello, {firstName}</h1>
-            <p className="mt-1 text-[16px] text-ink-2">
+            <p className="mt-1 text-base text-ink-2">
               {persons === null
                 ? "Loading your cases…"
                 : openCases.length === 0
@@ -72,7 +72,7 @@ export default function Overview() {
         </header>
 
         {failed && (
-          <p role="alert" className="rounded-xl bg-alert/10 px-4 py-3 text-[15px] text-alert ring-1 ring-alert/30">
+          <p role="alert" className="rounded-xl bg-alert/10 px-4 py-3 text-base text-alert ring-1 ring-alert/30">
             Your cases could not be loaded. Check your connection and refresh the page.
           </p>
         )}
@@ -99,7 +99,7 @@ export default function Overview() {
             <img src="/detective/front.webp" alt="" aria-hidden="true" width="438" height="520" className="w-28 shrink-0" />
             <div>
               <h2 className="text-xl font-semibold">Is someone you love missing?</h2>
-              <p className="mt-2 max-w-lg text-[16px] text-ink-2">
+              <p className="mt-2 max-w-lg text-base text-ink-2">
                 Post their case with a photo and where they were last seen. You get a page you can share and a poster you can print.
                 It takes about two minutes.
               </p>
@@ -114,7 +114,7 @@ export default function Overview() {
           <section aria-labelledby="your-cases">
             <div className="mb-3 flex items-baseline justify-between">
               <h2 id="your-cases" className="text-lg font-semibold">Your cases</h2>
-              <Link href="/my-reports" className="text-[15px] font-semibold text-brand-soft hover:underline">
+              <Link href="/my-reports" className="text-base font-semibold text-brand-soft hover:underline">
                 Search your cases
               </Link>
             </div>
@@ -138,7 +138,7 @@ export default function Overview() {
                 </span>
                 <div>
                   <p className="font-semibold text-ink">{step.title}</p>
-                  <p className="mt-0.5 text-[15px] leading-relaxed text-ink-2">{step.text}</p>
+                  <p className="mt-0.5 text-base leading-relaxed text-ink-2">{step.text}</p>
                 </div>
               </li>
             ))}

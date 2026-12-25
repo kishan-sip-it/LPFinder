@@ -38,7 +38,7 @@ export default function CaseRow({ person }) {
 
       <div className="relative z-10 flex flex-wrap items-center gap-2 @3xl:justify-end">
         <span
-          className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold ${
+          className={`inline-flex h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold ${
             count ? "bg-brand/20 text-brand-soft" : "text-ink-3"
           }`}
         >
@@ -51,17 +51,17 @@ export default function CaseRow({ person }) {
               href={shareWa}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-semibold text-ink-2 hover:bg-raised hover:text-ink"
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-semibold text-ink-2 hover:bg-raised hover:text-ink"
             >
               <MessageCircle aria-hidden="true" className="size-4" />
               Share
             </a>
             <Link
               href={`/dashboard/persons/${person.id}?print=1`}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-semibold text-ink-2 hover:bg-raised hover:text-ink"
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-semibold text-ink-2 hover:bg-raised hover:text-ink"
             >
               <Printer aria-hidden="true" className="size-4" />
-              Poster
+              Print poster
             </Link>
           </>
         )}

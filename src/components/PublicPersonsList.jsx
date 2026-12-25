@@ -26,9 +26,9 @@ function PersonCard({ person }) {
       >
         <div className="relative">
           <PersonPhoto person={person} rounded="rounded-none" className="aspect-[4/5] w-full" />
-          <StatusPill status={person.status} className="absolute left-3 top-3 bg-night/80 backdrop-blur" />
+          <StatusPill status={person.status} className="absolute left-3 top-3 bg-night/85" />
           {person.isSample && (
-            <span className="absolute bottom-3 left-3 rounded-full bg-night/80 px-2 py-1 text-xs font-medium text-ink-2 backdrop-blur">
+            <span className="absolute bottom-3 left-3 rounded-full bg-night/80 px-2 py-1 text-xs font-semibold text-ink-2">
               Sample case
             </span>
           )}
@@ -108,18 +108,18 @@ export default function PublicPersonsList() {
       <main className="mx-auto w-full max-w-[1760px] px-4 pb-16 sm:px-6 lg:px-10">
         <header className="mt-4 max-w-2xl">
           <h1 className="font-display text-5xl font-bold leading-none tracking-tight sm:text-6xl">Have you seen them?</h1>
-          <p className="mt-3 text-[17px] text-ink-2">
+          <p className="mt-3 text-lg text-ink-2">
             Look at the faces below. If you recognise someone, open their case to call the family or tell them where you saw them.
           </p>
         </header>
 
-        <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <SearchBox value={q} onChange={setQ} placeholder="Search by name, place or detail" className="lg:order-2 lg:w-96" />
           <FilterPills value={filter} onChange={changeFilter} counts={persons ? counts : null} />
         </div>
 
         {failed && (
-          <p role="alert" className="mt-6 rounded-xl bg-alert/10 px-4 py-3 text-[15px] text-alert ring-1 ring-alert/30">
+          <p role="alert" className="mt-6 rounded-xl bg-alert/10 px-4 py-3 text-base text-alert ring-1 ring-alert/30">
             Cases could not be loaded. Check your connection and refresh the page.
           </p>
         )}

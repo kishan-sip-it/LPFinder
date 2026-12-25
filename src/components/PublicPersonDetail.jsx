@@ -56,7 +56,7 @@ export default function PublicPersonDetail({ id }) {
             top={
               <Link
                 href="/browse"
-                className="mb-5 inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-brand-soft hover:text-white"
+                className="mb-5 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-brand-soft hover:text-white"
               >
                 <ArrowLeft aria-hidden="true" className="size-4" />
                 All cases

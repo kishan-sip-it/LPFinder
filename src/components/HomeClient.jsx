@@ -8,6 +8,7 @@ import { safeNext } from "@/lib/redirect";
 import BrandMark from "./ui/BrandMark";
 import Button from "./ui/Button";
 import { Input } from "./ui/Field";
+import Tip from "./ui/Tip";
 
 const POINTS = [
   { icon: Camera, text: "Add a photo straight from your phone camera." },
@@ -112,7 +113,7 @@ export default function HomeClient() {
 
           <div className="rounded-3xl border border-line bg-surface/90 p-6 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] sm:p-8">
             <h2 className="text-2xl font-bold tracking-tight">{isLogin ? "Sign in" : "Create your account"}</h2>
-            <p className="mt-1 text-[15px] text-ink-2">
+            <p className="mt-1 text-base text-ink-2">
               {isLogin
                 ? "See your cases and any sightings people have sent."
                 : "You need an account to post a case, so only you can change it."}
@@ -154,15 +155,17 @@ export default function HomeClient() {
                   className="pr-12"
                   required
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  aria-pressed={showPassword}
-                  className="absolute right-1 top-[30px] grid size-11 place-items-center rounded-lg text-ink-3 hover:text-ink"
-                >
-                  {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-                </button>
+                <Tip label={showPassword ? "Hide password" : "Show password"} wrap="absolute right-1 top-[30px]">
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword}
+                    className="grid size-11 place-items-center rounded-lg text-ink-3 hover:text-ink"
+                  >
+                    {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                  </button>
+                </Tip>
               </div>
 
               <Button type="submit" size="lg" disabled={busy} className="w-full">
@@ -180,7 +183,7 @@ export default function HomeClient() {
               {seeding ? "Opening the demo…" : "Try the demo account"}
             </Button>
 
-            <p className="mt-6 text-center text-[15px] text-ink-2">
+            <p className="mt-6 text-center text-base text-ink-2">
               {isLogin ? "First time here?" : "Already have an account?"}{" "}
               <button
                 type="button"

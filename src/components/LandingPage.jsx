@@ -280,7 +280,7 @@ export default function LandingPage() {
           color: #ddd6fe;
           text-decoration: none;
 
-          font-size: 15px;
+          font-size: 16px;
           font-weight: 700;
         }
 
@@ -323,7 +323,6 @@ export default function LandingPage() {
             0 35px 90px rgba(0, 0, 0, 0.55),
             inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
-          backdrop-filter: blur(18px);
         }
 
         .rf-content {
@@ -408,7 +407,7 @@ export default function LandingPage() {
 
           color: #c3c0dc;
 
-          font-size: 17px;
+          font-size: 18px;
           line-height: 1.7;
         }
 
@@ -440,7 +439,7 @@ export default function LandingPage() {
           display: block;
 
           color: #f1eeff;
-          font-size: 15px;
+          font-size: 16px;
         }
 
         .rf-info p {
@@ -448,7 +447,7 @@ export default function LandingPage() {
 
           color: #a7a3c6;
 
-          font-size: 13.5px;
+          font-size: 14px;
           line-height: 1.5;
         }
 
@@ -477,7 +476,7 @@ export default function LandingPage() {
           color: white;
 
           font-size: 26px;
-          font-weight: 800;
+          font-weight: 700;
         }
 
         .rf-actions > p {
@@ -485,7 +484,7 @@ export default function LandingPage() {
 
           color: #b3afcf;
 
-          font-size: 15px;
+          font-size: 16px;
           line-height: 1.6;
         }
 
@@ -526,7 +525,7 @@ export default function LandingPage() {
         .rf-button strong {
           display: block;
 
-          font-size: 17px;
+          font-size: 18px;
         }
 
         .rf-button small {
@@ -605,7 +604,7 @@ export default function LandingPage() {
 
           color: #a39fc2;
 
-          font-size: 13.5px;
+          font-size: 14px;
           line-height: 1.55;
         }
 
@@ -636,7 +635,7 @@ export default function LandingPage() {
 
         .rf-faces-head a {
           color: #c4b5fd;
-          font-size: 15px;
+          font-size: 16px;
           font-weight: 600;
           text-decoration: none;
         }
@@ -696,7 +695,7 @@ export default function LandingPage() {
           overflow: hidden;
           margin-top: 3px;
           color: #b3afcf;
-          font-size: 13.5px;
+          font-size: 14px;
           text-overflow: ellipsis;
           white-space: nowrap;
         }

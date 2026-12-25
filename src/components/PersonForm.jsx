@@ -30,6 +30,8 @@ function today() {
   return d.toISOString().slice(0, 10);
 }
 
+const NAME_ERROR = "Enter their full name so people can recognise the case.";
+
 export default function PersonForm({ initial = null, personId = null }) {
   const router = useRouter();
   const { user } = useAuth();
@@ -95,7 +97,7 @@ export default function PersonForm({ initial = null, personId = null }) {
 
   const validName = () => {
     if (form.fullName.trim()) return true;
-    setErrors((x) => ({ ...x, fullName: "Enter their full name so people can recognise the case." }));
+    setErrors((x) => ({ ...x, fullName: NAME_ERROR }));
     goTo(0);
     return false;
   };
@@ -146,7 +148,7 @@ export default function PersonForm({ initial = null, personId = null }) {
     <form onSubmit={submit} noValidate className="mx-auto w-full max-w-3xl" ref={topRef}>
       <header className="mb-6">
         <h1 className="text-3xl font-bold tracking-tight">{isEdit ? `Edit ${initial?.fullName || "case"}` : "Report someone missing"}</h1>
-        <p className="mt-1 text-[16px] text-ink-2">
+        <p className="mt-1 text-base text-ink-2">
           {isEdit ? "Change anything that has changed. People see your update straight away." : "Takes about two minutes. Your answers are saved on this device as you type."}
         </p>
       </header>
@@ -178,11 +180,11 @@ export default function PersonForm({ initial = null, personId = null }) {
 
       {restored && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand/12 px-4 py-3 ring-1 ring-brand/30">
-          <p className="flex items-center gap-2 text-[15px] text-ink">
+          <p className="flex items-center gap-2 text-base text-ink">
             <History aria-hidden="true" className="size-4 text-brand-soft" />
             We kept what you typed last time.
           </p>
-          <button type="button" onClick={startOver} className="min-h-11 text-[15px] font-semibold text-brand-soft hover:underline">
+          <button type="button" onClick={startOver} className="min-h-11 text-base font-semibold text-brand-soft hover:underline">
             Start over
           </button>
         </div>
@@ -191,14 +193,14 @@ export default function PersonForm({ initial = null, personId = null }) {
       <Card className="p-5 sm:p-7">
         <p className="text-sm font-semibold text-brand-soft">Step {step + 1} of 3</p>
         <h2 className="mt-1 text-xl font-semibold">{STEPS[step].title}</h2>
-        <p className="mt-1 text-[15px] text-ink-2">{STEPS[step].hint}</p>
+        <p className="mt-1 text-base text-ink-2">{STEPS[step].hint}</p>
 
         <div className="mt-6">
           {step === 0 && (
             <div className="grid gap-6 md:grid-cols-[minmax(0,240px)_1fr]">
               <CameraCapture value={form.photoUrl} onChange={set("photoUrl")} />
               <div className="space-y-4">
-                <Input label="Full name" value={form.fullName} onChange={set("fullName")} error={errors.fullName} autoComplete="off" maxLength={160} required />
+                <Input label="Full name" value={form.fullName} onChange={set("fullName")} onBlur={() => !form.fullName.trim() && setErrors((x) => ({ ...x, fullName: NAME_ERROR }))} error={errors.fullName} autoComplete="off" maxLength={160} required />
                 <div className="grid grid-cols-2 gap-4">
                   <Input label="Age" type="number" inputMode="numeric" min="0" max="120" value={form.age} onChange={set("age")} />
                   <Select label="Gender" value={form.gender} onChange={set("gender")} options={["", "Male", "Female", "Other"]} />
@@ -243,7 +245,7 @@ export default function PersonForm({ initial = null, personId = null }) {
         </div>
 
         {failure && (
-          <p role="alert" className="mt-5 rounded-xl bg-alert/10 px-4 py-3 text-[15px] text-alert ring-1 ring-alert/30">
+          <p role="alert" className="mt-5 rounded-xl bg-alert/10 px-4 py-3 text-base text-alert ring-1 ring-alert/30">
             {failure}
           </p>
         )}

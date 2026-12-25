@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ExternalLink, Lock, Pencil, SearchX, Trash2 } from "lucide-react";
@@ -40,6 +40,35 @@ export default function PersonDetail({ personId }) {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [savingStatus, setSavingStatus] = useState(false);
+  const dialogRef = useRef(null);
+
+  // Delete dialog: start on the safe choice, keep Tab inside, Esc closes, focus goes back.
+  useEffect(() => {
+    if (!confirming) return;
+    const opener = document.activeElement;
+    const box = dialogRef.current;
+    box?.querySelector("[data-safe]")?.focus();
+    const onKey = (e) => {
+      if (e.key === "Escape" && !deleting) setConfirming(false);
+      if (e.key !== "Tab" || !box) return;
+      const items = [...box.querySelectorAll("button:not([disabled])")];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      opener?.focus?.();
+    };
+  }, [confirming, deleting]);
 
   useEffect(() => {
     let active = true;
@@ -129,13 +158,13 @@ export default function PersonDetail({ personId }) {
 
   const top = (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <Link href="/my-reports" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-brand-soft hover:text-white">
+      <Link href="/my-reports" className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-brand-soft hover:text-white">
         <ArrowLeft aria-hidden="true" className="size-4" />
         My cases
       </Link>
       <div className="flex flex-wrap gap-2">
         <Button href={`/browse/${person.id}`} variant="ghost" size="sm" icon={ExternalLink}>
-          Public page
+          Open public page
         </Button>
         {canManage && (
           <>
@@ -143,7 +172,7 @@ export default function PersonDetail({ personId }) {
               Edit case
             </Button>
             <Button variant="danger" size="sm" icon={Trash2} onClick={() => setConfirming(true)}>
-              Delete
+              Delete case
             </Button>
           </>
         )}
@@ -185,17 +214,17 @@ export default function PersonDetail({ personId }) {
 
       {confirming && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="del-title">
-          <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl">
-            <h2 id="del-title" className="text-xl font-bold">Delete this case?</h2>
-            <p className="mt-2 text-[15px] text-ink-2">
-              {person.fullName}&apos;s case and every sighting sent for it will be removed for good. People with the link will no longer see it.
+          <div ref={dialogRef} className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl">
+            <h2 id="del-title" className="text-xl font-bold">Delete {person.fullName}&apos;s case?</h2>
+            <p className="mt-2 text-base text-ink-2">
+              The case and every sighting sent for it will be removed for good. People with the link will no longer see it.
             </p>
             {deleteError && <p className="mt-3 text-sm text-alert">{deleteError}</p>}
-            <div className="mt-6 flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => setConfirming(false)} disabled={deleting}>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button variant="ghost" data-safe onClick={() => setConfirming(false)} disabled={deleting} className="whitespace-nowrap">
                 Keep the case
               </Button>
-              <Button variant="danger" icon={Trash2} onClick={remove} disabled={deleting}>
+              <Button variant="danger" icon={Trash2} onClick={remove} disabled={deleting} className="whitespace-nowrap">
                 {deleting ? "Deleting…" : "Delete for good"}
               </Button>
             </div>

@@ -19,7 +19,7 @@ function Row({ icon: Icon, label, children }) {
       <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-ink-3" />
       <div className="min-w-0">
         <p className="text-sm text-ink-3">{label}</p>
-        <p className="mt-0.5 text-[16px] leading-relaxed text-ink">{children}</p>
+        <p className="mt-0.5 text-base leading-relaxed text-ink">{children}</p>
       </div>
     </div>
   );
@@ -69,7 +69,7 @@ export default function CaseView({ person, top = null, side = null, audience = "
             <header>
               <div className="flex flex-wrap items-center gap-3">
                 <StatusPill status={person.status} />
-                {facts && <span className="text-[15px] text-ink-2">{facts}</span>}
+                {facts && <span className="text-base text-ink-2">{facts}</span>}
               </div>
               <h1 className="mt-3 font-display text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-6xl xl:text-7xl">
                 {person.fullName}
@@ -103,14 +103,14 @@ export default function CaseView({ person, top = null, side = null, audience = "
             {person.description && (
               <Card>
                 <CardTitle icon={Info}>What happened</CardTitle>
-                <p className="whitespace-pre-line text-[16px] leading-relaxed text-ink-2">{person.description}</p>
+                <p className="whitespace-pre-line text-base leading-relaxed text-ink-2">{person.description}</p>
               </Card>
             )}
 
             <Card>
               <CardTitle icon={Phone}>{audience === "family" ? "Your contact details (shown on the case)" : "Contact the family"}</CardTitle>
               {person.reporterName || person.contactPhone || person.contactEmail ? (
-                <div className="space-y-2 text-[16px]">
+                <div className="space-y-2 text-base">
                   {person.reporterName && (
                     <p className="text-ink">
                       {person.reporterName}
@@ -134,7 +134,7 @@ export default function CaseView({ person, top = null, side = null, audience = "
                   )}
                 </div>
               ) : (
-                <p className="text-[15px] text-ink-2">The family hasn&apos;t added contact details. Use the sighting form to reach them.</p>
+                <p className="text-base text-ink-2">The family hasn&apos;t added contact details. Use the sighting form to reach them.</p>
               )}
             </Card>
 
@@ -147,7 +147,7 @@ export default function CaseView({ person, top = null, side = null, audience = "
             {showSightingForm && person.isSample && (
               <Card>
                 <CardTitle icon={Info}>This is a sample case</CardTitle>
-                <p className="text-[15px] leading-relaxed text-ink-2">
+                <p className="text-base leading-relaxed text-ink-2">
                   It shows how a real case looks, so there is no family to send a sighting to. Real cases have a form here to tell
                   the family where and when you saw the person.
                 </p>
