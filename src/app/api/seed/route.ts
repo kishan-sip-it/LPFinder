@@ -6,17 +6,11 @@ import { DEMO_EMAIL, DEMO_PASSWORD } from "@/lib/demo";
 
 export const dynamic = "force-dynamic";
 
-function avatar(seed: string, bg: string) {
-  const initials = seed
-    .split(" ")
-    .map((s) => s[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><text x="50%" y="52%" font-family="Arial, sans-serif" font-size="150" fill="#ffffff" text-anchor="middle" dominant-baseline="middle" font-weight="700">${initials}</text></svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
+// Demo portraits are AI-generated faces of people who do not exist.
+// Cases without one show the app's normal "No photo added" placeholder.
+const DEMO_PHOTOS: Record<string, string> = {
+  "Aarav Sharma": "/demo/aarav-sharma.webp",
+};
 
 const DEMO_PEOPLE = [
   {
@@ -36,7 +30,6 @@ const DEMO_PEOPLE = [
     reporterRelation: "Mother",
     contactPhone: "+91 98100 12345",
     contactEmail: "priya.sharma@example.com",
-    bg: "#2563eb",
   },
   {
     fullName: "Meera Iyer",
@@ -55,7 +48,6 @@ const DEMO_PEOPLE = [
     reporterRelation: "Son",
     contactPhone: "+91 90000 55221",
     contactEmail: "ravi.iyer@example.com",
-    bg: "#7c3aed",
   },
   {
     fullName: "Daniel Okoye",
@@ -74,7 +66,6 @@ const DEMO_PEOPLE = [
     reporterRelation: "Sister",
     contactPhone: "+234 803 123 4567",
     contactEmail: "grace.okoye@example.com",
-    bg: "#059669",
   },
   {
     fullName: "Sofia Martinez",
@@ -93,7 +84,6 @@ const DEMO_PEOPLE = [
     reporterRelation: "Father",
     contactPhone: "+1 (512) 555-0198",
     contactEmail: "carlos.m@example.com",
-    bg: "#db2777",
   },
   {
     fullName: "Hassan Ali",
@@ -112,7 +102,6 @@ const DEMO_PEOPLE = [
     reporterRelation: "Wife",
     contactPhone: "+92 300 1122334",
     contactEmail: "ayesha.ali@example.com",
-    bg: "#ea580c",
   },
 ];
 
@@ -154,7 +143,7 @@ export async function POST() {
         height: p.height,
         complexion: p.complexion,
         identifyingMarks: p.identifyingMarks,
-        photoUrl: avatar(p.fullName, p.bg),
+        photoUrl: DEMO_PHOTOS[p.fullName] ?? null,
         lastSeenLocation: p.lastSeenLocation,
         lastSeenDate: p.lastSeenDate,
         clothingDescription: p.clothingDescription,
@@ -166,6 +155,21 @@ export async function POST() {
         contactEmail: p.contactEmail,
       }))
     );
+  }
+
+  // Older demo cases used generated SVG initials as photos; swap them for the
+  // demo portrait (or no photo). Only the demo account's own cases are touched.
+  const demoCases = await db
+    .select({ id: lostPersons.id, fullName: lostPersons.fullName, photoUrl: lostPersons.photoUrl })
+    .from(lostPersons)
+    .where(eq(lostPersons.userId, demo.id));
+  for (const c of demoCases) {
+    if (c.photoUrl?.startsWith("data:image/svg")) {
+      await db
+        .update(lostPersons)
+        .set({ photoUrl: DEMO_PHOTOS[c.fullName] ?? null })
+        .where(eq(lostPersons.id, c.id));
+    }
   }
 
   return Response.json({
