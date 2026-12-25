@@ -57,6 +57,16 @@ export default function PersonDetail({ personId }) {
     };
   }, [personId]);
 
+  useEffect(() => {
+    if (state !== "ready") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("print") !== "1") return;
+    url.searchParams.delete("print");
+    window.history.replaceState(null, "", url);
+    const t = setTimeout(() => window.print(), 400);
+    return () => clearTimeout(t);
+  }, [state]);
+
   const isAdmin = user?.role === "admin";
   const canManage = isAdmin || (user?.role === "reporter" && person?.userId === user?.id);
 

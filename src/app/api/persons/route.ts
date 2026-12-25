@@ -1,7 +1,8 @@
 import { db } from "@/db";
 import { lostPersons } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
-import { and, desc, eq, ilike, or } from "drizzle-orm";
+import { and, desc, eq, getTableColumns, ilike, or, sql } from "drizzle-orm";
+import { ensureSightingsTable } from "@/lib/sightings-table";
 
 export const dynamic = "force-dynamic";
 
@@ -51,8 +52,13 @@ export async function GET(req: Request) {
       );
     }
 
+    await ensureSightingsTable();
+
     const persons = await db
-      .select()
+      .select({
+        ...getTableColumns(lostPersons),
+        sightingCount: sql<number>`(select cast(count(*) as int) from sightings s where s.person_id = "lost_persons"."id")`,
+      })
       .from(lostPersons)
       .where(filters.length ? and(...filters) : undefined)
       .orderBy(desc(lostPersons.updatedAt));

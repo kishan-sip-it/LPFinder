@@ -1,164 +1,113 @@
 "use client";
 
-import Emoji from "./Emoji";
+import { useEffect, useMemo, useState } from "react";
+import { Plus, SearchX } from "lucide-react";
+import CaseRow from "./case/CaseRow";
+import Button from "./ui/Button";
+import FilterPills from "./ui/FilterPills";
+import SearchBox from "./ui/SearchBox";
 
-import { useEffect, useState, useCallback } from "react";
-import Link from "next/link";
-import StatusBadge from "./StatusBadge";
-
-const FILTERS = [
-  { key: "all", label: "All" },
-  { key: "missing", label: "Missing" },
-  { key: "investigating", label: "Investigating" },
-  { key: "found", label: "Found" },
-];
-
-export default function PersonsList({
-  title = "Reports",
-  description = "All missing person cases you have reported.",
-}) {
-  const [persons, setPersons] = useState([]);
-  const [loading, setLoading] = useState(true);
+// Every case this family has posted, searchable and filterable.
+export default function PersonsList({ title = "My cases", description = "Every case you have posted." }) {
+  const [persons, setPersons] = useState(null);
+  const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
-  const [debouncedQ, setDebouncedQ] = useState("");
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedQ(q), 300);
-    return () => clearTimeout(t);
-  }, [q]);
+    let active = true;
+    fetch("/api/persons", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => active && setPersons(d.persons || []))
+      .catch(() => active && setFailed(true));
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const params = new URLSearchParams();
-    if (filter !== "all") params.set("status", filter);
-    if (debouncedQ) params.set("q", debouncedQ);
-    const res = await fetch(`/api/persons?${params.toString()}`);
-    const data = await res.json();
-    setPersons(data.persons || []);
-    setLoading(false);
-  }, [filter, debouncedQ]);
+  const counts = useMemo(() => {
+    const c = { all: 0, missing: 0, investigating: 0, found: 0 };
+    for (const p of persons || []) {
+      c.all += 1;
+      if (p.status in c) c[p.status] += 1;
+    }
+    return c;
+  }, [persons]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return (persons || []).filter(
+      (p) =>
+        (filter === "all" || p.status === filter) &&
+        (!needle || p.fullName.toLowerCase().includes(needle) || (p.lastSeenLocation || "").toLowerCase().includes(needle))
+    );
+  }, [persons, filter, q]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="mx-auto w-full max-w-[1200px] space-y-6">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-        <p className="mt-1 text-slate-500">{description}</p>
+          <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+          <p className="mt-1 text-[16px] text-ink-2">{description}</p>
         </div>
-        <Link
-          href="/dashboard/persons/new"
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-700"
-        >
-          <Emoji e="➕" /> New Report
-        </Link>
+        <Button href="/dashboard/persons/new" icon={Plus} className="hidden sm:inline-flex">
+          Report someone missing
+        </Button>
+      </header>
+
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <FilterPills value={filter} onChange={setFilter} counts={persons ? counts : null} />
+        <SearchBox value={q} onChange={setQ} placeholder="Search by name or place" className="lg:w-80" />
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-2">
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              onClick={() => setFilter(f.key)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
-                filter === f.key
-                  ? "bg-indigo-600 text-white"
-                  : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-        <div className="relative">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-            <Emoji e="🔍" />
-          </span>
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search name or location…"
-            className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 sm:w-72"
-          />
-        </div>
-      </div>
+      {failed && (
+        <p role="alert" className="rounded-xl bg-alert/10 px-4 py-3 text-[15px] text-alert ring-1 ring-alert/30">
+          Your cases could not be loaded. Check your connection and refresh the page.
+        </p>
+      )}
 
-      {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <div
-              key={i}
-              className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white"
-            />
+      {persons === null && !failed && (
+        <div className="space-y-3" aria-busy="true">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-28 animate-pulse rounded-2xl bg-raised" />
           ))}
         </div>
-      ) : persons.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-20 text-center">
-          <div className="mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-slate-100 text-3xl">
-            {debouncedQ || filter !== "all" ? <Emoji e="🔍" /> : <Emoji e="🗂️" />}
-          </div>
-          <h3 className="font-semibold text-slate-800">
-            {debouncedQ || filter !== "all"
-              ? "No matching reports"
-              : "No reports yet"}
-          </h3>
-          <p className="mt-1 max-w-sm text-sm text-slate-500">
-            {debouncedQ || filter !== "all"
-              ? "Try adjusting your search or filters."
-              : "Create a report to start tracking a missing loved one."}
-          </p>
-          {!debouncedQ && filter === "all" && (
-            <Link
-              href="/dashboard/persons/new"
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 font-semibold text-white transition hover:bg-indigo-700"
-            >
-              <Emoji e="➕" /> Create report
-            </Link>
+      )}
+
+      {persons && shown.length > 0 && (
+        <ul className="space-y-3 @container">
+          {shown.map((p) => (
+            <CaseRow key={p.id} person={p} />
+          ))}
+        </ul>
+      )}
+
+      {persons && shown.length === 0 && (
+        <div className="rounded-2xl border border-dashed border-line px-6 py-12 text-center">
+          <SearchX aria-hidden="true" className="mx-auto size-10 text-ink-3" />
+          {persons.length === 0 ? (
+            <>
+              <p className="mt-3 text-lg font-semibold">You haven&apos;t posted a case yet</p>
+              <Button href="/dashboard/persons/new" icon={Plus} className="mt-5">
+                Report someone missing
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="mt-3 text-lg font-semibold">No cases match</p>
+              <p className="mt-1 text-ink-2">Try another name or place, or show all cases.</p>
+              <Button
+                variant="secondary"
+                className="mt-5"
+                onClick={() => {
+                  setQ("");
+                  setFilter("all");
+                }}
+              >
+                Show all cases
+              </Button>
+            </>
           )}
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {persons.map((p) => (
-            <Link
-              key={p.id}
-              href={`/dashboard/persons/${p.id}`}
-              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-            >
-              <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
-                {p.photoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={p.photoUrl}
-                    alt={p.fullName}
-                    className="h-full w-full object-cover transition group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="grid h-full w-full place-items-center text-5xl text-slate-300">
-                    <Emoji e="👤" />
-                  </div>
-                )}
-                <div className="absolute left-3 top-3">
-                  <StatusBadge status={p.status} />
-                </div>
-              </div>
-              <div className="p-4">
-                <h3 className="truncate font-semibold text-slate-800">
-                  {p.fullName}
-                </h3>
-                <p className="mt-1 text-sm text-slate-500">
-                  {p.age ? `${p.age} yrs` : "Age N/A"}
-                  {p.gender ? ` · ${p.gender}` : ""}
-                </p>
-                <p className="mt-2 flex items-center gap-1.5 truncate text-sm text-slate-500">
-                  <Emoji e="📍" /> {p.lastSeenLocation || "Location unknown"}
-                </p>
-              </div>
-            </Link>
-          ))}
         </div>
       )}
     </div>

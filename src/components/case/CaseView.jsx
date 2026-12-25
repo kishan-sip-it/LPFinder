@@ -45,7 +45,7 @@ export default function CaseView({ person, top = null, side = null, audience = "
 
   return (
     <>
-      <div className="mx-auto w-full max-w-[1480px]">
+      <div className="mx-auto w-full max-w-[1760px]">
         {top}
 
         <div className="grid gap-6 lg:grid-cols-[minmax(280px,380px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(320px,420px)_minmax(0,1fr)_minmax(340px,400px)]">

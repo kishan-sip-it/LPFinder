@@ -4,7 +4,7 @@ import BrandMark from "./ui/BrandMark";
 // Header for pages anyone can open without signing in.
 export default function PublicHeader() {
   return (
-    <header className="mx-auto flex w-full max-w-[1480px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10">
+    <header className="mx-auto flex w-full max-w-[1760px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10">
       <BrandMark />
       <nav className="flex items-center gap-2" aria-label="Account">
         <Link

@@ -3,8 +3,8 @@ import PersonsList from "@/components/PersonsList";
 export default function MyReportsPage() {
   return (
     <PersonsList
-      title="My Reports"
-      description="Only the missing person cases you have reported."
+      title="My cases"
+      description="Every case you have posted. Only you can change them."
     />
   );
 }

@@ -8,7 +8,7 @@ export default function StatusPill({ status, className = "" }) {
   const s = STYLES[status] || STYLES.missing;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${s.cls} ${className}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${s.cls} ${className}`}
     >
       <span aria-hidden="true" className={`size-1.5 rounded-full ${s.dot}`} />
       {s.label}

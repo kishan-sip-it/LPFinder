@@ -71,7 +71,7 @@ export default function DashboardShell({ children }) {
         <div className="px-3">
           <Link
             href={REPORT.href}
-            className={`mb-4 flex h-12 items-center justify-center gap-2 rounded-xl px-4 font-semibold text-white transition ${
+            className={`mb-4 flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-[15px] font-semibold text-white transition ${
               isActive(REPORT.href) ? "bg-brand" : "bg-brand-strong hover:bg-brand"
             }`}
           >
