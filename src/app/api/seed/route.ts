@@ -1,23 +1,17 @@
 import { db } from "@/db";
 import { users, lostPersons } from "@/db/schema";
-import { eq, count } from "drizzle-orm";
+import { and, eq, inArray, lt, notInArray } from "drizzle-orm";
 import { hashPassword } from "@/lib/auth";
+import { DEMO_EMAIL, DEMO_PASSWORD } from "@/lib/demo";
+import { hit, tooMany, visitorKey } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-function avatar(seed: string, bg: string) {
-  const initials = seed
-    .split(" ")
-    .map((s) => s[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><text x="50%" y="52%" font-family="Arial, sans-serif" font-size="150" fill="#ffffff" text-anchor="middle" dominant-baseline="middle" font-weight="700">${initials}</text></svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
-
-const DEMO_EMAIL = "demo@findlost.app";
-const DEMO_PASSWORD = "demo1234";
+// Demo portraits are AI-generated faces of people who do not exist.
+// Cases without one show the app's normal "No photo added" placeholder.
+const DEMO_PHOTOS: Record<string, string> = {
+  "Aarav Sharma": "/demo/aarav-sharma.webp",
+};
 
 const DEMO_PEOPLE = [
   {
@@ -37,7 +31,6 @@ const DEMO_PEOPLE = [
     reporterRelation: "Mother",
     contactPhone: "+91 98100 12345",
     contactEmail: "priya.sharma@example.com",
-    bg: "#2563eb",
   },
   {
     fullName: "Meera Iyer",
@@ -56,7 +49,6 @@ const DEMO_PEOPLE = [
     reporterRelation: "Son",
     contactPhone: "+91 90000 55221",
     contactEmail: "ravi.iyer@example.com",
-    bg: "#7c3aed",
   },
   {
     fullName: "Daniel Okoye",
@@ -75,7 +67,6 @@ const DEMO_PEOPLE = [
     reporterRelation: "Sister",
     contactPhone: "+234 803 123 4567",
     contactEmail: "grace.okoye@example.com",
-    bg: "#059669",
   },
   {
     fullName: "Sofia Martinez",
@@ -94,7 +85,6 @@ const DEMO_PEOPLE = [
     reporterRelation: "Father",
     contactPhone: "+1 (512) 555-0198",
     contactEmail: "carlos.m@example.com",
-    bg: "#db2777",
   },
   {
     fullName: "Hassan Ali",
@@ -113,11 +103,13 @@ const DEMO_PEOPLE = [
     reporterRelation: "Wife",
     contactPhone: "+92 300 1122334",
     contactEmail: "ayesha.ali@example.com",
-    bg: "#ea580c",
   },
 ];
 
-export async function POST() {
+export async function POST(req: Request) {
+  const limited = await hit(`seed:${visitorKey(req)}`, 20, 60 * 60);
+  if (!limited.ok) return tooMany("The demo was reset many times from this connection.", limited.retryAfter);
+
   // Ensure demo user exists
   let [demo] = await db
     .select()
@@ -129,37 +121,59 @@ export async function POST() {
     const passwordHash = await hashPassword(DEMO_PASSWORD);
     [demo] = await db
       .insert(users)
-      .values({ name: "Demo Family", email: DEMO_EMAIL, passwordHash })
+      .values({ name: "Demo Family", email: DEMO_EMAIL, passwordHash, role: "reporter" })
+      .returning();
+  } else if (demo.role === "finder") {
+    // The demo family must be able to post and edit cases like any real family.
+    [demo] = await db
+      .update(users)
+      .set({ role: "reporter" })
+      .where(eq(users.id, demo.id))
       .returning();
   }
 
-  const [{ value: existingCount }] = await db
-    .select({ value: count() })
-    .from(lostPersons)
-    .where(eq(lostPersons.userId, demo.id));
+  // The demo login is public, so anyone can change the sample cases. Each call puts
+  // them back: canonical fields restored, missing ones re-added, and cases a visitor
+  // added more than an hour ago removed (newer ones stay so a visitor mid-tour keeps theirs).
+  const canonical = (p: (typeof DEMO_PEOPLE)[number]) => ({
+    age: p.age,
+    gender: p.gender,
+    height: p.height,
+    complexion: p.complexion,
+    identifyingMarks: p.identifyingMarks,
+    photoUrl: DEMO_PHOTOS[p.fullName] ?? null,
+    lastSeenLocation: p.lastSeenLocation,
+    lastSeenDate: p.lastSeenDate,
+    clothingDescription: p.clothingDescription,
+    status: p.status,
+    description: p.description,
+    reporterName: p.reporterName,
+    reporterRelation: p.reporterRelation,
+    contactPhone: p.contactPhone,
+    contactEmail: p.contactEmail,
+  });
+  const names = DEMO_PEOPLE.map((p) => p.fullName);
+  const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
 
-  if (existingCount === 0) {
-    await db.insert(lostPersons).values(
-      DEMO_PEOPLE.map((p) => ({
-        userId: demo.id,
-        fullName: p.fullName,
-        age: p.age,
-        gender: p.gender,
-        height: p.height,
-        complexion: p.complexion,
-        identifyingMarks: p.identifyingMarks,
-        photoUrl: avatar(p.fullName, p.bg),
-        lastSeenLocation: p.lastSeenLocation,
-        lastSeenDate: p.lastSeenDate,
-        clothingDescription: p.clothingDescription,
-        status: p.status,
-        description: p.description,
-        reporterName: p.reporterName,
-        reporterRelation: p.reporterRelation,
-        contactPhone: p.contactPhone,
-        contactEmail: p.contactEmail,
-      }))
-    );
+  await db
+    .delete(lostPersons)
+    .where(and(eq(lostPersons.userId, demo.id), notInArray(lostPersons.fullName, names), lt(lostPersons.createdAt, hourAgo)));
+
+  const existing = await db
+    .select({ id: lostPersons.id, fullName: lostPersons.fullName })
+    .from(lostPersons)
+    .where(and(eq(lostPersons.userId, demo.id), inArray(lostPersons.fullName, names)));
+  const have = new Set(existing.map((c) => c.fullName));
+
+  for (const p of DEMO_PEOPLE) {
+    if (have.has(p.fullName)) {
+      await db
+        .update(lostPersons)
+        .set({ ...canonical(p), updatedAt: new Date() })
+        .where(and(eq(lostPersons.userId, demo.id), eq(lostPersons.fullName, p.fullName)));
+    } else {
+      await db.insert(lostPersons).values({ userId: demo.id, fullName: p.fullName, ...canonical(p) });
+    }
   }
 
   return Response.json({

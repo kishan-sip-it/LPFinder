@@ -9,7 +9,7 @@ if (!databaseUrl) {
 
 const pool = new Pool({ connectionString: databaseUrl });
 
-const TABLES = ["users", "lost_persons"];
+const TABLES = ["users", "lost_persons", "sightings"];
 
 try {
   const client = await pool.connect();
@@ -18,7 +18,7 @@ try {
 
     for (const table of TABLES) {
       await client.query(
-        `ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY`
+        `ALTER TABLE IF EXISTS public.${table} ENABLE ROW LEVEL SECURITY`
       );
     }
 

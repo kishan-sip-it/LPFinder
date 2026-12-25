@@ -1,24 +1,39 @@
 "use client";
 
-import Emoji from "./Emoji";
-
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ArrowRight, Compass, Megaphone, Printer, Search, ShieldCheck, UserPlus } from "lucide-react";
+import PersonPhoto from "./ui/PersonPhoto";
+import { missingLabel } from "@/lib/time";
 
 export default function LandingPage() {
+  const [missing, setMissing] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/public/persons?status=missing")
+      .then((r) => (r.ok ? r.json() : { persons: [] }))
+      .then((d) => alive && setMissing(d.persons || []))
+      .catch(() => alive && setMissing([]));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const count = missing?.length ?? 0;
+
   return (
-    <main className="rf-landing">
+    <main id="main" className="rf-landing">
       <div className="rf-glow rf-glow-left" />
       <div className="rf-glow rf-glow-right" />
 
       <div className="rf-shell">
         <header className="rf-header">
-          <Link href="/" className="rf-brand">
-            <span className="rf-brand-icon"><Emoji e="🧭" /></span>
-
-            <span>
-              <strong>ReuniteFind</strong>
-              <small>Find · Report · Reunite</small>
+          <Link href="/" className="rf-brand" aria-label="ReuniteFind home">
+            <span className="rf-brand-icon">
+              <Compass aria-hidden="true" size={24} strokeWidth={2} />
             </span>
+            <strong>ReuniteFind</strong>
           </Link>
 
           <Link href="/login" className="rf-signin">
@@ -45,7 +60,14 @@ export default function LandingPage() {
           <section className="rf-card">
             <div className="rf-content">
               <div className="rf-left">
-                <span className="rf-kicker">EVERY CLUE MATTERS</span>
+                <Link href="/browse?status=missing" className="rf-kicker">
+                  <span className="rf-kicker-dot" aria-hidden="true" />
+                  {missing === null
+                    ? "Loading open cases…"
+                    : count === 1
+                      ? "1 person is still missing. Have you seen them?"
+                      : `${count} people are still missing. Have you seen them?`}
+                </Link>
 
                 <h1>
                   Find the missing piece.
@@ -53,68 +75,71 @@ export default function LandingPage() {
                 </h1>
 
                 <p className="rf-description">
-                  ReuniteFind keeps missing-person reports organized,
-                  searchable, and easy to follow — from the first report to
-                  the moment a case is resolved.
+                  Families post a missing person here in a few minutes. Anyone who
+                  recognises them can call the family, share the case, or send a
+                  sighting.
                 </p>
 
                 <div className="rf-info-grid">
                   <InfoCard
-                    title="Report"
-                    text="Photos, identity and last-seen details."
+                    icon={Megaphone}
+                    title="Post a case"
+                    text="Photo, last seen place and how to reach you."
                   />
 
                   <InfoCard
-                    title="Search"
-                    text="Browse existing cases and clues."
+                    icon={Printer}
+                    title="Spread the word"
+                    text="Share on WhatsApp or print a poster."
                   />
 
                   <InfoCard
-                    title="Follow"
-                    text="Keep every case organized."
+                    icon={Search}
+                    title="Get sightings"
+                    text="People tell you where they saw them."
                   />
                 </div>
               </div>
 
               <div className="rf-actions">
-                <span className="rf-action-label">START HERE</span>
+                <h2>How can we help today?</h2>
 
-                <h2>What are you looking for?</h2>
-
-                <p>Choose the path that matches what you need today.</p>
+                <p>Pick the one that fits you.</p>
 
                 <div className="rf-buttons">
                   <Link
-                    href="/login?intent=reporter"
+                    href="/login?mode=register&next=/dashboard/persons/new"
                     className="rf-button rf-report"
                   >
+                    <UserPlus aria-hidden="true" className="rf-button-icon" />
                     <div>
-                      <strong>Report someone</strong>
-                      <small>Create a missing-person report.</small>
+                      <strong>Report a missing person</strong>
+                      <small>Someone you know is missing.</small>
                     </div>
 
-                    <span>→</span>
+                    <ArrowRight aria-hidden="true" className="rf-button-arrow" />
                   </Link>
 
                   <Link
                     href="/browse"
                     className="rf-button rf-find"
                   >
+                    <Search aria-hidden="true" className="rf-button-icon" />
                     <div>
-                      <strong>Looking for someone</strong>
-                      <small>Browse listed missing-person cases.</small>
+                      <strong>Help find someone</strong>
+                      <small>Look at open cases near you.</small>
                     </div>
 
-                    <span>→</span>
+                    <ArrowRight aria-hidden="true" className="rf-button-arrow" />
                   </Link>
                 </div>
 
                 <div className="rf-security">
-                  <span>✦</span>
+                  <ShieldCheck aria-hidden="true" size={18} />
 
                   <p>
-                    Public case viewing is read-only. Your own submitted
-                    reports are managed separately.
+                    Anyone can view a case and send a sighting. Only the
+                    family who posted it can change it.
                   </p>
                 </div>
               </div>
@@ -122,10 +147,30 @@ export default function LandingPage() {
           </section>
         </div>
 
-        <footer>
-          Built for families searching for hope ·
-          <span> ReuniteFind</span>
-        </footer>
+        {missing && missing.length > 0 && (
+          <section className="rf-faces" aria-labelledby="rf-faces-title">
+            <div className="rf-faces-head">
+              <h2 id="rf-faces-title">Still missing</h2>
+              <Link href="/browse?status=missing">See all cases</Link>
+            </div>
+            <ul>
+              {missing.slice(0, 4).map((p) => (
+                <li key={p.id}>
+                  <Link href={`/browse/${p.id}`} className="rf-face">
+                    <PersonPhoto person={p} className="rf-face-photo" rounded="rounded-xl" size="sm" />
+                    <span className="rf-face-text">
+                      <strong>{p.fullName}</strong>
+                      <small>{missingLabel(p.lastSeenDate)}</small>
+                      {p.lastSeenLocation && <small>{p.lastSeenLocation}</small>}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <footer>Free for every family. No adverts, ever.</footer>
       </div>
 
       <style jsx global>{`
@@ -163,7 +208,7 @@ export default function LandingPage() {
         }
 
         .rf-shell {
-          width: min(1180px, calc(100% - 40px));
+          width: min(1240px, calc(100% - 40px));
           min-height: 100vh;
           margin: auto;
 
@@ -220,16 +265,12 @@ export default function LandingPage() {
           font-size: 18px;
         }
 
-        .rf-brand small {
-          display: block;
-          margin-top: 2px;
-
-          color: #aaa8c7;
-          font-size: 12px;
-        }
 
         .rf-signin {
-          padding: 9px 17px;
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+          padding: 0 20px;
 
           border: 1px solid rgba(196, 181, 253, 0.2);
           border-radius: 999px;
@@ -239,8 +280,12 @@ export default function LandingPage() {
           color: #ddd6fe;
           text-decoration: none;
 
-          font-size: 13px;
+          font-size: 16px;
           font-weight: 700;
+        }
+
+        .rf-signin:hover {
+          background: rgba(255, 255, 255, 0.09);
         }
 
         /* =========================
@@ -278,7 +323,6 @@ export default function LandingPage() {
             0 35px 90px rgba(0, 0, 0, 0.55),
             inset 0 1px 0 rgba(255, 255, 255, 0.06);
 
-          backdrop-filter: blur(18px);
         }
 
         .rf-content {
@@ -299,19 +343,34 @@ export default function LandingPage() {
 
         .rf-kicker {
           display: inline-flex;
+          align-items: center;
+          gap: 9px;
 
-          padding: 6px 11px;
+          min-height: 36px;
+          padding: 6px 14px;
 
-          border: 1px solid rgba(232, 121, 249, 0.2);
+          border: 1px solid rgba(251, 113, 133, 0.3);
           border-radius: 999px;
 
-          background: rgba(232, 121, 249, 0.08);
+          background: rgba(190, 18, 60, 0.16);
 
-          color: #f0abfc;
+          color: #ffe4e8;
+          text-decoration: none;
 
-          font-size: 10px;
-          font-weight: 800;
-          letter-spacing: 0.18em;
+          font-size: 14px;
+          font-weight: 600;
+        }
+
+        .rf-kicker:hover {
+          background: rgba(190, 18, 60, 0.26);
+        }
+
+        .rf-kicker-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #fb7185;
+          box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.2);
         }
 
         .rf-left h1 {
@@ -346,10 +405,10 @@ export default function LandingPage() {
 
           margin-top: 22px;
 
-          color: #aeb1c6;
+          color: #c3c0dc;
 
-          font-size: 15px;
-          line-height: 1.8;
+          font-size: 18px;
+          line-height: 1.7;
         }
 
         .rf-info-grid {
@@ -370,19 +429,25 @@ export default function LandingPage() {
           background: rgba(255, 255, 255, 0.035);
         }
 
+        .rf-info-icon {
+          display: block;
+          margin-bottom: 10px;
+          color: #c4b5fd;
+        }
+
         .rf-info strong {
           display: block;
 
-          color: #ddd6fe;
-          font-size: 12px;
+          color: #f1eeff;
+          font-size: 16px;
         }
 
         .rf-info p {
           margin: 5px 0 0;
 
-          color: #81859e;
+          color: #a7a3c6;
 
-          font-size: 11px;
+          font-size: 14px;
           line-height: 1.5;
         }
 
@@ -405,29 +470,21 @@ export default function LandingPage() {
             0 20px 50px rgba(0, 0, 0, 0.3);
         }
 
-        .rf-action-label {
-          color: #a78bfa;
-
-          font-size: 10px;
-          font-weight: 800;
-          letter-spacing: 0.2em;
-        }
-
         .rf-actions h2 {
           margin: 8px 0 0;
 
           color: white;
 
-          font-size: 25px;
-          font-weight: 850;
+          font-size: 26px;
+          font-weight: 700;
         }
 
         .rf-actions > p {
           margin-top: 7px;
 
-          color: #8589a1;
+          color: #b3afcf;
 
-          font-size: 13px;
+          font-size: 16px;
           line-height: 1.6;
         }
 
@@ -443,9 +500,9 @@ export default function LandingPage() {
         .rf-button {
           display: flex;
           align-items: center;
-          justify-content: space-between;
+          gap: 14px;
 
-          padding: 17px;
+          padding: 18px;
 
           border-radius: 17px;
 
@@ -461,10 +518,14 @@ export default function LandingPage() {
           transform: translateY(-2px);
         }
 
+        .rf-button > div {
+          flex: 1;
+        }
+
         .rf-button strong {
           display: block;
 
-          font-size: 14px;
+          font-size: 18px;
         }
 
         .rf-button small {
@@ -472,11 +533,25 @@ export default function LandingPage() {
 
           margin-top: 4px;
 
-          font-size: 11px;
+          color: rgba(255, 255, 255, 0.78);
+          font-size: 14px;
         }
 
-        .rf-button > span {
-          font-size: 22px;
+        .rf-button-icon {
+          flex-shrink: 0;
+          width: 24px;
+          height: 24px;
+        }
+
+        .rf-button-arrow {
+          flex-shrink: 0;
+          width: 22px;
+          height: 22px;
+          transition: transform 0.16s ease;
+        }
+
+        .rf-button:hover .rf-button-arrow {
+          transform: translateX(3px);
         }
 
         .rf-report {
@@ -518,17 +593,116 @@ export default function LandingPage() {
           background: rgba(0, 0, 0, 0.18);
         }
 
-        .rf-security span {
+        .rf-security svg {
+          flex-shrink: 0;
+          margin-top: 1px;
           color: #a78bfa;
         }
 
         .rf-security p {
           margin: 0;
 
-          color: #74788f;
+          color: #a39fc2;
 
-          font-size: 10px;
-          line-height: 1.6;
+          font-size: 14px;
+          line-height: 1.55;
+        }
+
+        /* =========================
+           STILL MISSING (faces strip)
+           ========================= */
+
+        .rf-faces {
+          margin-top: 28px;
+        }
+
+        .rf-faces-head {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 16px;
+          margin-bottom: 14px;
+        }
+
+        .rf-faces-head h2 {
+          margin: 0;
+          font-family: var(--font-display);
+          font-size: 30px;
+          font-weight: 700;
+          letter-spacing: 0.01em;
+          color: #fff;
+        }
+
+        .rf-faces-head a {
+          color: #c4b5fd;
+          font-size: 16px;
+          font-weight: 600;
+          text-decoration: none;
+        }
+
+        .rf-faces-head a:hover {
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+
+        .rf-faces ul {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 14px;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+
+        .rf-face {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          padding: 12px;
+          border: 1px solid rgba(167, 139, 250, 0.18);
+          border-radius: 18px;
+          background: rgba(18, 16, 34, 0.86);
+          color: #fff;
+          text-decoration: none;
+          transition: border-color 0.16s ease, background 0.16s ease;
+        }
+
+        .rf-face:hover {
+          border-color: rgba(196, 181, 253, 0.5);
+          background: rgba(30, 26, 56, 0.92);
+        }
+
+        .rf-face-photo {
+          width: 64px;
+          height: 76px;
+          flex-shrink: 0;
+        }
+
+        .rf-face-text {
+          min-width: 0;
+        }
+
+        .rf-face-text strong {
+          display: block;
+          overflow: hidden;
+          font-size: 16px;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .rf-face-text small {
+          display: block;
+          overflow: hidden;
+          margin-top: 3px;
+          color: #b3afcf;
+          font-size: 14px;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .rf-face-text small:first-of-type {
+          color: #fda4af;
+          font-weight: 600;
         }
 
         /* =========================================================
@@ -682,17 +856,19 @@ export default function LandingPage() {
         }
 
         footer {
-          margin-top: 18px;
+          margin-top: 22px;
 
           text-align: center;
 
-          color: #5e6278;
+          color: #8d89ad;
 
-          font-size: 11px;
+          font-size: 14px;
         }
 
-        footer span {
-          color: #8b5cf6;
+        @media (max-width: 1100px) {
+          .rf-faces ul {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
         }
 
         @media (max-width: 900px) {
@@ -724,6 +900,10 @@ export default function LandingPage() {
             grid-template-columns: 1fr;
           }
 
+          .rf-faces ul {
+            grid-template-columns: 1fr;
+          }
+
           .rf-stage {
             margin-top: 52px;
           }
@@ -749,9 +929,10 @@ export default function LandingPage() {
   );
 }
 
-function InfoCard({ title, text }) {
+function InfoCard({ icon: Icon, title, text }) {
   return (
     <div className="rf-info">
+      <Icon aria-hidden="true" size={20} className="rf-info-icon" />
       <strong>{title}</strong>
       <p>{text}</p>
     </div>

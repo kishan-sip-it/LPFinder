@@ -1,6 +1,7 @@
 import { db } from "@/db";
-import { lostPersons } from "@/db/schema";
-import { desc, ilike, or, eq, and } from "drizzle-orm";
+import { lostPersons, users } from "@/db/schema";
+import { DEMO_EMAIL } from "@/lib/demo";
+import { desc, ilike, or, eq, and, sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -39,10 +40,12 @@ export async function GET(req: Request) {
         lastSeenLocation: lostPersons.lastSeenLocation,
         lastSeenDate: lostPersons.lastSeenDate,
         status: lostPersons.status,
+        isSample: sql<boolean>`${users.email} = ${DEMO_EMAIL}`,
         description: lostPersons.description,
         createdAt: lostPersons.createdAt,
       })
       .from(lostPersons)
+      .leftJoin(users, eq(users.id, lostPersons.userId))
       .where(conditions.length ? and(...conditions) : undefined)
       .orderBy(desc(lostPersons.createdAt));
 
