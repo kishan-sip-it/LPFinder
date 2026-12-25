@@ -22,7 +22,7 @@ export default function CaseRow({ person }) {
   return (
     // Each row is its own size container, so it lays out by its own width (one or two columns).
     <li className="@container">
-      <div className="group relative flex flex-col gap-4 rounded-2xl border border-line bg-surface/90 p-4 transition hover:border-brand-soft/50 @3xl:flex-row @3xl:items-center">
+      <div className="group relative flex h-full flex-col gap-4 rounded-2xl border border-line bg-surface/90 p-4 transition hover:border-brand-soft/50 @3xl:flex-row @3xl:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-4">
           <PersonPhoto person={person} size="sm" rounded="rounded-xl" className="h-20 w-16 shrink-0" />
           <div className="min-w-0">
