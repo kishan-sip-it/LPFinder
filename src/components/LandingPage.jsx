@@ -157,7 +157,7 @@ export default function LandingPage() {
               {missing.slice(0, 4).map((p) => (
                 <li key={p.id}>
                   <Link href={`/browse/${p.id}`} className="rf-face">
-                    <PersonPhoto person={p} className="rf-face-photo" rounded="rounded-xl" />
+                    <PersonPhoto person={p} className="rf-face-photo" rounded="rounded-xl" size="sm" />
                     <span className="rf-face-text">
                       <strong>{p.fullName}</strong>
                       <small>{missingLabel(p.lastSeenDate)}</small>

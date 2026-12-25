@@ -11,7 +11,8 @@ function initials(name = "") {
 
 // The person's photo, or a calm placeholder when there isn't one.
 // Old demo avatars (SVG initials) count as "no photo".
-export default function PersonPhoto({ person, className = "", rounded = "rounded-2xl" }) {
+// size: "sm" for list thumbnails, "lg" for the big case photo.
+export default function PersonPhoto({ person, className = "", rounded = "rounded-2xl", size = "lg" }) {
   const url = person?.photoUrl;
   const hasPhoto = url && !url.startsWith("data:image/svg");
 
@@ -32,10 +33,11 @@ export default function PersonPhoto({ person, className = "", rounded = "rounded
       aria-label={`No photo of ${person?.fullName || "this person"}`}
       className={`${rounded} flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-raised to-night text-ink-3 ${className}`}
     >
-      <UserRound aria-hidden="true" className="size-[38%] max-h-24 opacity-70" strokeWidth={1.25} />
-      <span className="font-display text-[clamp(14px,18%,28px)] font-semibold tracking-wide text-ink-2">
+      <UserRound aria-hidden="true" className={size === "sm" ? "size-6 opacity-70" : "size-20 opacity-60"} strokeWidth={1.25} />
+      <span className={`font-display font-semibold tracking-wide text-ink-2 ${size === "sm" ? "text-sm" : "text-4xl"}`}>
         {initials(person?.fullName)}
       </span>
+      {size !== "sm" && <span className="text-sm text-ink-3">No photo added</span>}
     </div>
   );
 }

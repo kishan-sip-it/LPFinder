@@ -1,69 +1,67 @@
 "use client";
 
-import Emoji from "./Emoji";
-
 import { useEffect, useState } from "react";
-import { useAuth } from "./AuthProvider";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import StatusBadge from "./StatusBadge";
+import { ArrowLeft, ExternalLink, Lock, Pencil, SearchX, Trash2 } from "lucide-react";
+import { useAuth } from "./AuthProvider";
+import CaseView from "./case/CaseView";
+import SightingsList from "./case/SightingsList";
+import Button from "./ui/Button";
+import Card, { CardTitle } from "./ui/Card";
+import { DEMO_EMAIL } from "@/lib/demo";
 
 const STATUSES = [
   { key: "missing", label: "Missing" },
-  { key: "investigating", label: "Investigating" },
+  { key: "investigating", label: "Being investigated" },
   { key: "found", label: "Found" },
 ];
 
+function Message({ icon: Icon, title, text }) {
+  return (
+    <div className="mx-auto max-w-md py-20 text-center">
+      <Icon aria-hidden="true" className="mx-auto size-12 text-ink-3" />
+      <h1 className="mt-4 text-2xl font-bold">{title}</h1>
+      <p className="mt-2 text-ink-2">{text}</p>
+      <Button href="/my-reports" icon={ArrowLeft} className="mt-6">
+        Back to my cases
+      </Button>
+    </div>
+  );
+}
+
+// The family's own view of a case: everything the public sees, plus sightings and tools.
 export default function PersonDetail({ personId }) {
   const router = useRouter();
   const { user } = useAuth();
   const [person, setPerson] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
-  const [forbidden, setForbidden] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const [state, setState] = useState("loading"); // loading | ready | forbidden | missing
   const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [savingStatus, setSavingStatus] = useState(false);
-
-  const canManage =
-    user?.role === "admin" ||
-    (user?.role === "reporter" && person?.userId === user?.id);
 
   useEffect(() => {
     let active = true;
     (async () => {
-      const res = await fetch(`/api/persons/${personId}`);
+      const res = await fetch(`/api/persons/${personId}`, { cache: "no-store" });
       if (!active) return;
-
-      if (res.status === 403) {
-        setForbidden(true);
-        setLoading(false);
-        return;
-      }
-
-      if (res.status === 404) {
-        setNotFound(true);
-        setLoading(false);
-        return;
-      }
-
-      if (!res.ok) {
-        setNotFound(true);
-        setLoading(false);
-        return;
-      }
-
+      if (res.status === 403) return setState("forbidden");
+      if (!res.ok) return setState("missing");
       const data = await res.json();
       setPerson(data.person);
-      setLoading(false);
+      setState("ready");
     })();
     return () => {
       active = false;
     };
   }, [personId]);
 
+  const isAdmin = user?.role === "admin";
+  const canManage = isAdmin || (user?.role === "reporter" && person?.userId === user?.id);
+
   const updateStatus = async (status) => {
-    if (!person || status === person.status || user?.role !== "admin") return;
+    if (!person || status === person.status || !isAdmin) return;
     const prev = person.status;
     setPerson((p) => ({ ...p, status }));
     setSavingStatus(true);
@@ -83,225 +81,117 @@ export default function PersonDetail({ personId }) {
 
   const remove = async () => {
     setDeleting(true);
+    setDeleteError("");
     try {
       const res = await fetch(`/api/persons/${personId}`, { method: "DELETE" });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || "Failed to delete report.");
+        throw new Error(data.error || "The case could not be deleted.");
       }
-      router.push("/dashboard/persons");
+      router.push("/my-reports");
       router.refresh();
-    } catch {
+    } catch (err) {
+      setDeleteError(err.message);
       setDeleting(false);
     }
   };
 
-  if (loading) {
+  if (state === "loading") {
     return (
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="h-6 w-40 animate-pulse rounded bg-slate-200" />
-        <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-          <div className="aspect-square animate-pulse rounded-2xl bg-slate-200" />
-          <div className="space-y-3">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-5 animate-pulse rounded bg-slate-200" />
+      <div className="mx-auto grid max-w-[1480px] gap-6 lg:grid-cols-[380px_1fr]" aria-busy="true">
+        <div className="aspect-[4/5] animate-pulse rounded-3xl bg-raised" />
+        <div className="space-y-4">
+          <div className="h-14 w-2/3 animate-pulse rounded-xl bg-raised" />
+          <div className="h-14 animate-pulse rounded-xl bg-raised" />
+          <div className="h-40 animate-pulse rounded-2xl bg-raised" />
+        </div>
+      </div>
+    );
+  }
+  if (state === "forbidden") {
+    return <Message icon={Lock} title="This case belongs to another family" text="You can still see it, share it and send a sighting from the public page." />;
+  }
+  if (state === "missing" || !person) {
+    return <Message icon={SearchX} title="We couldn't find this case" text="It may have been deleted, or the link is wrong." />;
+  }
+
+  const shown = { ...person, isSample: user?.email === DEMO_EMAIL && person.userId === user?.id };
+
+  const top = (
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <Link href="/my-reports" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-brand-soft hover:text-white">
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        My cases
+      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Button href={`/browse/${person.id}`} variant="ghost" size="sm" icon={ExternalLink}>
+          Public page
+        </Button>
+        {canManage && (
+          <>
+            <Button href={`/dashboard/persons/${person.id}/edit`} variant="secondary" size="sm" icon={Pencil}>
+              Edit case
+            </Button>
+            <Button variant="danger" size="sm" icon={Trash2} onClick={() => setConfirming(true)}>
+              Delete
+            </Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
+  const side = (
+    <>
+      <SightingsList personId={person.id} />
+      {isAdmin && (
+        <Card>
+          <CardTitle>Case status</CardTitle>
+          <div className="grid grid-cols-3 gap-1 rounded-xl bg-night/60 p-1" role="radiogroup" aria-label="Case status">
+            {STATUSES.map((s) => (
+              <button
+                key={s.key}
+                type="button"
+                role="radio"
+                aria-checked={person.status === s.key}
+                disabled={savingStatus}
+                onClick={() => updateStatus(s.key)}
+                className={`min-h-11 rounded-lg px-2 text-sm font-semibold transition ${
+                  person.status === s.key ? "bg-raised text-ink ring-1 ring-line" : "text-ink-3 hover:text-ink"
+                }`}
+              >
+                {s.label}
+              </button>
             ))}
           </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (forbidden) {
-    return (
-      <div className="mx-auto max-w-md py-20 text-center">
-        <div className="text-5xl"><Emoji e="🔒" /></div>
-        <h2 className="mt-4 text-xl font-bold">Access denied</h2>
-        <p className="mt-1 text-slate-500">
-          This report does not belong to your account.
-        </p>
-        <Link
-          href="/dashboard/persons"
-          className="mt-6 inline-block rounded-xl bg-indigo-600 px-5 py-2.5 font-semibold text-white"
-        >
-          Back to reports
-        </Link>
-      </div>
-    );
-  }
-
-  if (notFound || !person) {
-    return (
-      <div className="mx-auto max-w-md py-20 text-center">
-        <div className="text-5xl"><Emoji e="🔎" /></div>
-        <h2 className="mt-4 text-xl font-bold">Report not found</h2>
-        <p className="mt-1 text-slate-500">
-          It may have been removed or does not belong to your account.
-        </p>
-        <Link
-          href="/dashboard/persons"
-          className="mt-6 inline-block rounded-xl bg-indigo-600 px-5 py-2.5 font-semibold text-white"
-        >
-          Back to reports
-        </Link>
-      </div>
-    );
-  }
+        </Card>
+      )}
+    </>
+  );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <Link
-        href="/dashboard/persons"
-        className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800"
-      >
-        ← Back to reports
-      </Link>
-
-      <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-        <div className="space-y-4">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
-            <div className="aspect-square w-full">
-              {person.photoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={person.photoUrl}
-                  alt={person.fullName}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="grid h-full w-full place-items-center text-6xl text-slate-300">
-                  <Emoji e="👤" />
-                </div>
-              )}
-            </div>
-          </div>
-
-          {user?.role === "admin" && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
-                Update status
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                {STATUSES.map((s) => (
-                  <button
-                    key={s.key}
-                    disabled={savingStatus}
-                    onClick={() => updateStatus(s.key)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition disabled:opacity-60 ${
-                      person.status === s.key
-                        ? "bg-indigo-600 text-white"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                    }`}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {canManage && (
-            <div className="flex gap-2">
-              <Link
-                href={`/dashboard/persons/${person.id}/edit`}
-                className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
-              >
-                <Emoji e="✏️" /> Edit
-              </Link>
-
-              <button
-                onClick={() => setConfirming(true)}
-                className="flex-1 rounded-xl border border-rose-200 px-4 py-2.5 font-semibold text-rose-600 transition hover:bg-rose-50"
-              >
-                <Emoji e="🗑️" /> Delete
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-6">
-          <div>
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-bold tracking-tight">
-                {person.fullName}
-              </h1>
-              <StatusBadge status={person.status} />
-            </div>
-            <p className="mt-1 text-slate-500">
-              {person.age ? `${person.age} years old` : "Age unknown"}
-              {person.gender ? ` · ${person.gender}` : ""}
-            </p>
-          </div>
-
-          <InfoCard title="Identity">
-            <Row label="Height" value={person.height} />
-            <Row label="Complexion" value={person.complexion} />
-            <Row label="Identifying marks" value={person.identifyingMarks} />
-          </InfoCard>
-
-          <InfoCard title="Last seen">
-            <Row label="Location" value={person.lastSeenLocation} />
-            <Row label="Date" value={person.lastSeenDate} />
-            <Row label="Clothing" value={person.clothingDescription} />
-            <Row label="Details" value={person.description} />
-          </InfoCard>
-
-          <InfoCard title="Informer & contact">
-            <Row label="Reported by" value={person.reporterName} />
-            <Row label="Relation" value={person.reporterRelation} />
-            <Row label="Phone" value={person.contactPhone} />
-            <Row label="Email" value={person.contactEmail} />
-          </InfoCard>
-        </div>
-      </div>
+    <>
+      <CaseView person={shown} top={top} side={side} audience="family" />
 
       {confirming && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-            <h3 className="text-lg font-bold">Delete this report?</h3>
-            <p className="mt-1 text-sm text-slate-500">
-              This will permanently remove {person.fullName}&apos;s record. This
-              cannot be undone.
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="del-title">
+          <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl">
+            <h2 id="del-title" className="text-xl font-bold">Delete this case?</h2>
+            <p className="mt-2 text-[15px] text-ink-2">
+              {person.fullName}&apos;s case and every sighting sent for it will be removed for good. People with the link will no longer see it.
             </p>
-            <div className="mt-5 flex justify-end gap-3">
-              <button
-                onClick={() => setConfirming(false)}
-                className="rounded-xl border border-slate-300 px-4 py-2 font-semibold text-slate-600 hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={remove}
-                disabled={deleting}
-                className="rounded-xl bg-rose-600 px-4 py-2 font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
-              >
-                {deleting ? "Deleting…" : "Delete"}
-              </button>
+            {deleteError && <p className="mt-3 text-sm text-alert">{deleteError}</p>}
+            <div className="mt-6 flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setConfirming(false)} disabled={deleting}>
+                Keep the case
+              </Button>
+              <Button variant="danger" icon={Trash2} onClick={remove} disabled={deleting}>
+                {deleting ? "Deleting…" : "Delete for good"}
+              </Button>
             </div>
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-function InfoCard({ title, children }) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="mb-3 font-semibold text-slate-800">{title}</h2>
-      <dl className="space-y-2.5">{children}</dl>
-    </div>
-  );
-}
-
-function Row({ label, value }) {
-  return (
-    <div className="grid grid-cols-[130px_1fr] gap-3 text-sm">
-      <dt className="text-slate-400">{label}</dt>
-      <dd className="text-slate-800">
-        {value ? value : <span className="text-slate-300">—</span>}
-      </dd>
-    </div>
+    </>
   );
 }

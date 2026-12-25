@@ -94,25 +94,21 @@ body {
     margin: 12mm;
   }
 
+  html,
   body {
     background: #fff !important;
     color: #000 !important;
+    min-height: 0;
   }
 
-  body * {
-    visibility: hidden;
+  body > * {
+    display: none !important;
   }
 
-  .rf-poster,
-  .rf-poster * {
-    visibility: visible;
-  }
-
-  .rf-poster {
-    display: block;
-    position: absolute;
-    inset: 0;
+  body > .rf-poster {
+    display: block !important;
     color: #000;
     font-family: var(--font-sans);
+    height: 270mm;
   }
 }

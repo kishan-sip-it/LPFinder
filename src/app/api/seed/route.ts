@@ -2,6 +2,7 @@ import { db } from "@/db";
 import { users, lostPersons } from "@/db/schema";
 import { eq, count } from "drizzle-orm";
 import { hashPassword } from "@/lib/auth";
+import { DEMO_EMAIL, DEMO_PASSWORD } from "@/lib/demo";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +17,6 @@ function avatar(seed: string, bg: string) {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-const DEMO_EMAIL = "demo@findlost.app";
-const DEMO_PASSWORD = "demo1234";
 
 const DEMO_PEOPLE = [
   {
@@ -129,7 +128,14 @@ export async function POST() {
     const passwordHash = await hashPassword(DEMO_PASSWORD);
     [demo] = await db
       .insert(users)
-      .values({ name: "Demo Family", email: DEMO_EMAIL, passwordHash })
+      .values({ name: "Demo Family", email: DEMO_EMAIL, passwordHash, role: "reporter" })
+      .returning();
+  } else if (demo.role === "finder") {
+    // The demo family must be able to post and edit cases like any real family.
+    [demo] = await db
+      .update(users)
+      .set({ role: "reporter" })
+      .where(eq(users.id, demo.id))
       .returning();
   }
 

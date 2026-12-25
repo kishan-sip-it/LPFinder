@@ -13,7 +13,7 @@ const NAV = [
   { href: "/my-reports", label: "My cases", icon: FolderOpen },
 ];
 
-const REPORT = { href: "/dashboard/persons/new", label: "Report a missing person", short: "Report", icon: Plus };
+const REPORT = { href: "/dashboard/persons/new", label: "Report someone missing", short: "Report", icon: Plus };
 
 export default function DashboardShell({ children }) {
   const { user, loading, logout } = useAuth();
